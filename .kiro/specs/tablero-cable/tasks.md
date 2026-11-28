@@ -71,49 +71,49 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - **Property 5: Capacity rejection**
     - **Validates: Requirements 4.5**
 
-- [ ] 3. Test the existing rope and snap logic
-  - [ ]* 3.1 Write property test for fixed endpoints
+- [~] 3. Test the existing rope and snap logic
+  - [x] 3.1 Write property test for fixed endpoints
     - **Property 8: Cuerda endpoints stay fixed**
     - **Validates: Requirements 8.1**
 
-  - [ ]* 3.2 Write property test for bounded sag
+  - [-] 3.2 Write property test for bounded sag
     - **Property 9: Cuerda settles with bounded sag**
     - **Validates: Requirements 8.2**
 
-  - [ ]* 3.3 Write property test for segment length
+  - [ ] 3.3 Write property test for segment length
     - **Property 10: Segment length stays within the rest length**
     - **Validates: Requirements 8.3**
 
-  - [ ]* 3.4 Write property test for nearest Clavija
+  - [ ] 3.4 Write property test for nearest Clavija
     - **Property 11: `clavijaCercana` returns the minimal-distance Clavija within radius**
     - **Validates: Requirements 9.1, 9.3**
 
-  - [ ]* 3.5 Write property test for out-of-range snap
+  - [ ] 3.5 Write property test for out-of-range snap
     - **Property 12: `clavijaCercana` returns null when nothing is in range**
     - **Validates: Requirements 9.2**
 
-  - [ ]* 3.6 Write property test for path structure
+  - [ ] 3.6 Write property test for path structure
     - **Property 13: `caminoSvg` structure matches point count**
     - **Validates: Requirements 9.4, 9.5**
 
 - [ ] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Implement presentational components
-  - [ ] 5.1 Update `components/Lampara.tsx`
+- [x] 5. Implement presentational components
+  - [x] 5.1 Update `components/Lampara.tsx`
     - Amber soft blink for `hablando` via CSS keyframes
     - Steady lamp under `prefers-reduced-motion`
     - Colors only through CSS variables
     - _Requirements: 6.6, 6.7, 10.1_
 
-  - [ ] 5.2 Update `components/Cable.tsx`
+  - [x] 5.2 Update `components/Cable.tsx`
     - Two shadow passes (contact and distant) beneath the cable layers
     - Five stacked paths: 7 px outline, 5.2 px base, 3 px highlight, 1.2 px sheen, dashed braid `0.9 1.9`
     - Vertical exit from the plug and darkening under the Repisa grommet
     - `reducido` prop disables sway
     - _Requirements: 8.4, 8.5, 8.6, 6.7, 10.1_
 
-  - [ ] 5.3 Update `components/Clavija.tsx`
+  - [x] 5.3 Update `components/Clavija.tsx`
     - Render name, occupancy, Lampara, Pilotos and socket from top to bottom
     - `role="button"`, `tabIndex={0}`, `aria-label` with the name and "abonado"/"abonados" pluralization
     - Enter/Space and double-click call `alActivar`
