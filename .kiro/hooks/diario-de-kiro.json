@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Diario de Kiro",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "Acaba de terminar una tarea de una spec. Añade al final de docs/kiro-log.md una entrada con este formato:\n\n## [fecha y hora] · [nombre de la spec] · [número y título de la tarea]\n- Qué se ha hecho: 1-2 líneas.\n- Archivos cambiados: lista corta.\n- Funciones de Kiro usadas (spec, hooks, steering, MCP...), si aplica.\n\nSi docs/kiro-log.md no existe, créalo con el título \"# Diario de Kiro — Centralita\". No modifiques ningún otro archivo."
+      },
+      "description": "Después de cada tarea de una spec, añade una entrada a docs/kiro-log.md con la fecha y hora, la spec, la tarea terminada y un resumen breve de los archivos cambiados. Si el fichero no existe, lo crea con el título \"Diario de Kiro — Centralita\".",
+      "enabled": true
+    }
+  ]
+}
