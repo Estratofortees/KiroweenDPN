@@ -32,6 +32,49 @@ Si algo de este archivo choca con Figma, manda Figma y avisa.
   --cable-mostaza: #C9A227;
 }
 ```
+### Tokens añadidos (definidos en `styles/tokens.css`)
+Los valores marcados «estimado» no se pudieron leer en Figma y se ajustan a ojo.
+```css
+:root {
+  /* Latón (de Figma: placa y disco de número) */
+  --laton-brillo: #FBEBB8;
+  --laton-borde:  #5E4216;
+  --tinta-laton:  #2A1C0A;   /* texto sobre latón */
+  /* Luz */
+  --luz-ambar-nucleo: #FFE3A0;
+  --luz-halo: rgba(242, 180, 64, 0.55);
+  /* Fondo y cuero (estimados) */
+  --fondo-escena: #1A110B;
+  --cuero: #3A2619;
+  --cuero-pespunte: #8A6A3A;
+  --madera-veta: 0.35;       /* opacidad del grano */
+  /* Cable: tono oscuro y brillo por color (granate del steering; el resto estimado) */
+  --cable-granate-oscuro: #5E1823;  --cable-granate-brillo: #8C2C3B;
+  --cable-verde-oscuro:   #1E3D26;  --cable-verde-brillo:   #437A52;
+  --cable-azul-oscuro:    #12243D;  --cable-azul-brillo:    #31578A;
+  --cable-mostaza-oscuro: #8A6F14;  --cable-mostaza-brillo: #E0BE4A;
+  /* Tipografía y tamaños */
+  --fuente-titulo / --fuente-tarjeta / --fuente-texto   /* next/font con respaldo */
+  --texto-placa: 15px; --texto-etiqueta: 12px; --texto-numero: 10.5px;
+  --texto-titulo-grande: 28px; --texto-cursiva: 14px; --texto-cuerpo: 14px;  /* estimados los tres */
+  /* Espaciados, radios y medidas */
+  --espacio-1: 4px; --espacio-2: 8px; --espacio-3: 12px; --espacio-4: 16px; --espacio-6: 24px; --espacio-8: 32px;
+  --espacio-puesto: 10px;
+  --radio-pieza: 6px;
+  --ancho-escena: 1280px; --alto-escena: 800px;
+  --lampara: 32px; --clavija: 40px; --placa-ancho: 156px; --placa-alto: 34px;
+  --pilotos-ancho: 39px; --pilotos-alto: 6px; --disco-numero: 20px;
+  /* Foco */
+  --foco-anillo: var(--laton-claro); --foco-grosor: 3px; --foco-separacion: 2px;
+  /* Sombras (filtros CSS) y movimiento */
+  --sombra-pieza, --sombra-pieza-filtro, --sombra-panel-filtro,
+  --sombra-cable-contacto-filtro, --sombra-cable-lejana-filtro
+  --duracion-parpadeo: 1.2s; --duracion-rebote: 280ms; --duracion-balanceo: 5s;
+  --amplitud-balanceo: 1.5px; --duracion-piloto: 300ms;
+}
+```
+Alias provisionales (se retiran cuando nadie los use): `--color-nogal`, `--color-laton`, `--color-ambar`, `--color-cable-*`, `--fuente-placa`, `--radio-encaje`, `--ancho-tablero`.
+Nota: Figma dibuja la placa con radio 2,5 px. Manda el radio de 6 px de este archivo (`--radio-pieza`).
 
 ## Tipografía
 
@@ -69,7 +112,7 @@ Si algo de este archivo choca con Figma, manda Figma y avisa.
 ## Accesibilidad
 
 - Todo se puede hacer con teclado: Tab recorre las clavijas, Enter/Espacio enchufa, Escape desenchufa.
-- Foco visible: anillo ámbar (`--luz-ambar`) alrededor de la clavija enfocada (variante `foco` en Figma).
+- Foco visible: anillo de latón claro (`--foco-anillo`, 3 px, separado 2 px) alrededor de la clavija enfocada (variante `foco`). No se usa el ámbar: es el color de la lámpara y se confundiría con su estado. Esto cambia lo que dice Figma (anillo ámbar).
 - Cada clavija tiene `aria-label` con nombre de sala y número de personas.
 - Con `prefers-reduced-motion`: sin balanceo del cordón ni parpadeo; la lámpara "hablando" se muestra fija.
 - Contraste mínimo AA en todo el texto.
@@ -126,7 +169,7 @@ Cada línea, de arriba abajo: placa de latón, texto de ocupación, lámpara, pi
 | Componente | Variantes | Tamaño |
 |---|---|---|
 | Lámpara (`18:179`) | `estado=apagada`, `encendida`, `hablando` | 32×32 |
-| Clavija (`18:453`) | `estado=normal`, `foco` (anillo ámbar), `enchufada` (con cordón) | 40×40 |
+| Clavija (`18:453`) | `estado=normal`, `foco` (anillo ámbar en Figma; en código, latón claro), `enchufada` (con cordón) | 40×40 |
 | Placa (`18:454`) | única | 156×34 |
 | Puesto (`18:462`) | única: placa, "Vacía", lámpara, 4 pilotos y clavija con número | 156×168 |
 | Pilotos (`11:37`) | `personas=0` a `personas=4` | 39×6 |

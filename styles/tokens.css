@@ -1,16 +1,122 @@
+/*
+  Tokens de diseño de la Centralita. Fuente: .kiro/steering/estilo-1929.md y Figma "Centralita — UI".
+  Los componentes solo usan var(--…). Valores con "estimado" no se pudieron leer en Figma
+  (las variables de la colección devuelven vacío) y se ajustarán a ojo.
+*/
 :root {
-  /* Provisionales: Diseño fija los definitivos en estilo-1929.md */
-  --color-nogal: #3b2618;
-  --color-laton: #b08d3c;
-  --color-ambar: #f2b134;
-  --color-cable-granate: #7a2230;
-  --color-cable-verde: #2f5233;
-  --color-cable-azul: #1f3a5f;
-  --color-cable-mostaza: #c9a227;
+  /* Colores base */
+  --madera-oscura: #2b1d14;
+  --madera-media: #4a3222;
+  --laton-base: #b0843a;
+  --laton-claro: #d8b46c;
+  --laton-oscuro: #7a5a24;
+  --luz-ambar: #f2b440;
+  --luz-apagada: #22170f;
+  --papel: #f3ead8;
+  --tinta: #1f1b16;
+  --texto-suave: #d9ccb4;
 
-  --fuente-placa: "Playfair Display", serif;
-  --fuente-tarjeta: "Special Elite", monospace;
+  /* Latón: tonos de Figma (placa y disco de número) */
+  --laton-brillo: #fbebb8;
+  --laton-borde: #5e4216;
+  --tinta-laton: #2a1c0a;
 
+  /* Luz */
+  --luz-ambar-nucleo: #ffe3a0;
+  --luz-halo: rgba(242, 180, 64, 0.55);
+
+  /* Fondo y cuero (estimados) */
+  --fondo-escena: #1a110b;
+  --cuero: #3a2619;
+  --cuero-pespunte: #8a6a3a;
+  --madera-veta: 0.35; /* opacidad del grano de la madera */
+
+  /* Cable: color base, tono oscuro (borde) y tono brillo (relieve).
+     Granate: valores del steering. Los demás tonos son estimados. */
+  --cable-granate: #7a2230;
+  --cable-granate-oscuro: #5e1823;
+  --cable-granate-brillo: #8c2c3b;
+  --cable-verde: #2f5d3a;
+  --cable-verde-oscuro: #1e3d26;
+  --cable-verde-brillo: #437a52;
+  --cable-azul: #1f3a5f;
+  --cable-azul-oscuro: #12243d;
+  --cable-azul-brillo: #31578a;
+  --cable-mostaza: #c9a227;
+  --cable-mostaza-oscuro: #8a6f14;
+  --cable-mostaza-brillo: #e0be4a;
+
+  /* Cable: trazo */
+  --cable-ancho-borde: 7px;
+  --cable-ancho-cuerpo: 5.2px;
+  --cable-ancho-relieve: 3px;
+  --cable-ancho-brillo: 1.2px;
+  --cable-trenzado: 0.9 1.9;
+
+  /* Tipografía: las variables --fuente-* usan las de next/font con respaldo */
+  --fuente-titulo: var(--font-playfair), "Playfair Display", serif;
+  --fuente-tarjeta: var(--font-special-elite), "Special Elite", monospace;
+  --fuente-texto: var(--font-plex), "IBM Plex Sans", sans-serif;
+  --texto-titulo-grande: 28px; /* estimado */
+  --texto-placa: 15px;
+  --texto-cursiva: 14px; /* estimado */
+  --texto-cuerpo: 14px; /* estimado */
+  --texto-etiqueta: 12px;
+  --texto-numero: 10.5px;
+
+  /* Espaciados */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-6: 24px;
+  --espacio-8: 32px;
+  --espacio-puesto: 10px; /* separación entre piezas de un puesto en Figma */
+
+  /* Radios */
+  --radio-pieza: 6px;
+  --radio-redondo: 50%;
+
+  /* Medidas */
+  --ancho-escena: 1280px;
+  --alto-escena: 800px;
+  --lampara: 32px;
+  --clavija: 40px;
+  --placa-ancho: 156px;
+  --placa-alto: 34px;
+  --pilotos-ancho: 39px;
+  --pilotos-alto: 6px;
+  --disco-numero: 20px;
+
+  /* Foco de teclado: anillo de latón claro, 3 px, separado 2 px */
+  --foco-anillo: var(--laton-claro);
+  --foco-grosor: 3px;
+  --foco-separacion: 2px;
+
+  /* Sombras: luz única arriba a la izquierda, sombras abajo a la derecha.
+     Las de filtro se usan con la propiedad CSS filter. */
+  --sombra-pieza: 1px 3px 4px rgba(0, 0, 0, 0.55); /* placa, de Figma */
+  --sombra-pieza-filtro: drop-shadow(1px 3px 4px rgba(0, 0, 0, 0.55));
+  --sombra-panel-filtro: drop-shadow(4px 8px 10px rgba(0, 0, 0, 0.6)); /* estimado */
+  --sombra-cable-contacto-filtro: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, 0.6)); /* estimado */
+  --sombra-cable-lejana-filtro: drop-shadow(6px 14px 8px rgba(0, 0, 0, 0.35)); /* estimado */
+
+  /* Movimiento (valores iniciales, a ajustar a ojo) */
+  --duracion-parpadeo: 1.2s;
+  --duracion-rebote: 280ms;
+  --duracion-balanceo: 5s;
+  --amplitud-balanceo: 1.5px;
+  --duracion-piloto: 300ms;
+
+  /* Alias provisionales: se retiran cuando ningún componente los use */
+  --color-nogal: var(--madera-oscura);
+  --color-laton: var(--laton-base);
+  --color-ambar: var(--luz-ambar);
+  --color-cable-granate: var(--cable-granate);
+  --color-cable-verde: var(--cable-verde);
+  --color-cable-azul: var(--cable-azul);
+  --color-cable-mostaza: var(--cable-mostaza);
+  --fuente-placa: var(--fuente-titulo);
   --radio-encaje: 40px;
-  --ancho-tablero: 1280px;
+  --ancho-tablero: var(--ancho-escena);
 }
