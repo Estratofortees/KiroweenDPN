@@ -1,4 +1,4 @@
-import type { EstadoTablero, MensajeCentralita } from "./tipos";
+﻿import type { Abonado, EstadoTablero, LineaId, MensajeCentralita } from "./tipos";
 
 // Lógica pura de la sala "centralita": codificar mensajes y aplicar eventos al estado.
 
@@ -18,15 +18,28 @@ export function decodificarMensaje(datos: Uint8Array): MensajeCentralita | null 
   }
 }
 
-function sinAbonado(estado: EstadoTablero, abonado: string): EstadoTablero {
-  const copia: EstadoTablero = {};
-  for (const [id, l] of Object.entries(estado)) {
-    copia[id] = {
-      abonados: l.abonados.filter((a) => a !== abonado),
-      hablando: l.hablando.filter((a) => a !== abonado),
-    };
+const COLOR_CABLE_POR_DEFECTO = "#c8a24a";
+
+type DatosLinea = EstadoTablero["lineas"][LineaId];
+
+function datosLinea(abonados: Abonado[]): DatosLinea {
+  return { abonados, alguienHabla: abonados.some((a) => a.hablando) };
+}
+
+function buscarAbonado(estado: EstadoTablero, identity: string): Abonado | undefined {
+  for (const l of Object.values(estado.lineas)) {
+    const a = l.abonados.find((x) => x.identity === identity);
+    if (a) return a;
   }
-  return copia;
+  return undefined;
+}
+
+function sinAbonado(estado: EstadoTablero, identity: string): EstadoTablero {
+  const lineas: EstadoTablero["lineas"] = {};
+  for (const [id, l] of Object.entries(estado.lineas)) {
+    lineas[id] = datosLinea(l.abonados.filter((a) => a.identity !== identity));
+  }
+  return { lineas };
 }
 
 /** Aplica un mensaje al estado y devuelve un estado nuevo. Un abonado solo está en una línea. */
@@ -36,22 +49,33 @@ export function aplicarMensaje(
 ): EstadoTablero {
   switch (m.tipo) {
     case "enchufar": {
+      const previo = buscarAbonado(estado, m.abonado);
+      const abonado: Abonado = {
+        identity: m.abonado,
+        nombre: previo?.nombre ?? m.abonado,
+        colorCable: previo?.colorCable ?? COLOR_CABLE_POR_DEFECTO,
+        lineaActual: m.linea,
+        hablando: false,
+        silenciado: previo?.silenciado ?? false,
+      };
       const base = sinAbonado(estado, m.abonado);
-      const l = base[m.linea] ?? { abonados: [], hablando: [] };
-      return { ...base, [m.linea]: { ...l, abonados: [...l.abonados, m.abonado] } };
+      const l = base.lineas[m.linea] ?? datosLinea([]);
+      return {
+        lineas: { ...base.lineas, [m.linea]: datosLinea([...l.abonados, abonado]) },
+      };
     }
     case "desenchufar":
       return sinAbonado(estado, m.abonado);
     case "hablando": {
-      const l = estado[m.linea];
+      const l = estado.lineas[m.linea];
       if (!l) return estado;
-      const hablando = m.valor
-        ? Array.from(new Set([...l.hablando, m.abonado]))
-        : l.hablando.filter((a) => a !== m.abonado);
-      return { ...estado, [m.linea]: { ...l, hablando } };
+      const abonados = l.abonados.map((a) =>
+        a.identity === m.abonado ? { ...a, hablando: m.hablando } : a,
+      );
+      return { lineas: { ...estado.lineas, [m.linea]: datosLinea(abonados) } };
     }
     case "estado":
-      return m.estado;
+      return m.tablero;
     case "nueva_linea":
       return estado;
   }
