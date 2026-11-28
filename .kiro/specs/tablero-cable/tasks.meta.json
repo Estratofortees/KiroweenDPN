@@ -1,5 +1,15 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3.1 Write property test for fixed endpoints": {
+      "status": "passed",
+      "lastRunTimestamp": 1795890270833
+    },
+    "3.2 Write property test for bounded sag": {
+      "status": "failed",
+      "failingExample": "origen {x:0,y:0}, extremo {x:50,y:0}, numPuntos 3 (seed -2111075561): midpoint sag 11.457 px vs bound 5.0 px (ratio 0.229 = 22.9% of span)",
+      "lastRunTimestamp": 1795890630845
+    }
+  },
   "executionHistory": {
     "1.1 Update `config/lineas.ts` to the `fila`/`columna` shape": [
       {
@@ -73,6 +83,68 @@
         "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
         "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
         "timestamp": 1795888554520
+      }
+    ],
+    "5.1 Update `components/Lampara.tsx`": [
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889740995
+      },
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889849941
+      }
+    ],
+    "5.2 Update `components/Cable.tsx`": [
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889741728
+      },
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889850179
+      }
+    ],
+    "5.3 Update `components/Clavija.tsx`": [
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889853617
+      },
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889955277
+      }
+    ],
+    "5. Implement presentational components": [
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889955587
+      }
+    ],
+    "3.1 Write property test for fixed endpoints": [
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795889958680
+      },
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795890281198
+      }
+    ],
+    "3.2 Write property test for bounded sag": [
+      {
+        "executionId": "002c2ef7-d0be-4978-8bb9-a74344332e18",
+        "chatSessionId": "sess_6076bb2c-5dcb-425c-9cfc-b0096b16308a",
+        "timestamp": 1795890284036
       }
     ]
   }
