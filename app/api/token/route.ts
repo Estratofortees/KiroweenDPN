@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   const apiKey = process.env.LIVEKIT_API_KEY;
   const apiSecret = process.env.LIVEKIT_API_SECRET;
-  if (!apiKey || !apiSecret) {
+  const url = process.env.LIVEKIT_URL;
+  if (!apiKey || !apiSecret || !url) {
     return NextResponse.json({ error: "Servidor sin configurar" }, { status: 500 });
   }
 
@@ -26,5 +27,6 @@ export async function POST(req: Request) {
     canPublish: sala !== "centralita", // la sala centralita es solo datos
     canPublishData: true,
   });
-  return NextResponse.json({ token: await at.toJwt() });
+  // La URL del servidor no es secreta; se devuelve aquí para no necesitar NEXT_PUBLIC_.
+  return NextResponse.json({ token: await at.toJwt(), url });
 }
