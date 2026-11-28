@@ -78,3 +78,73 @@ Si algo de este archivo choca con Figma, manda Figma y avisa.
 
 - Los componentes no reproducen audio directamente: llaman a `onSonido("enchufar" | "desenchufar" | "timbre" | ...)`.
 - Archivos en `public/sonidos/`.
+
+## Inventario del Figma "Centralita — UI" (leído con el power de Figma)
+
+Archivo `hMGWuVY4NIu6Jkx1GBGhzm`. Dos páginas: "Pantallas" (1:4) y "Componentes" (0:1). Pantallas de escritorio de 1280×800. Las variables de la colección «Centralita» no se pudieron leer por la API (devolvió vacío), así que los valores de color de este archivo siguen siendo los de arriba.
+
+### Pantallas
+
+**1 · Tarjeta de abonado** (`29:3825`). Fondo de nogal. Placa de latón "CENTRALITA" con "MADRID · 1929" debajo. Marco de cuero con esquinas de latón y pespunte discontinuo. Dentro, una tarjeta de papel:
+- Cabecera "COMPAÑÍA DE TELÉFONOS" y "Nº 07" en tinta roja.
+- Título "Tarjeta de abonado".
+- Campo "NOMBRE DEL ABONADO" en Special Elite, con línea de puntos.
+- Muestra de cable "Tu cable será granate".
+- Botón de latón "Recibir mi cable".
+- Pie "Sin registro: tu nombre solo dura esta sesión."
+- Bajo el marco, en cursiva: "En homenaje a las operadoras de la Gran Vía".
+
+**2 · Tablero en reposo** (`32:3825`). Igual que la 3, con estas diferencias:
+- Cabecera: "2 parties activas / 3 abonados en línea".
+- Indicación en la repisa: "Arrastra tu cable hasta una clavija" y "Las lámparas encendidas tienen gente dentro".
+- Tu clavija macho está de pie en el pasacables (`Pasacables (fondo)`, `Pasacables (labio)` y `Sombra del pasacables`), con `Halo de ayuda` y la etiqueta "Tu cable · arrástralo a una clavija".
+
+**3 · Tablero en uso** (`19:409`):
+- **Cabecera:** placa "CENTRALITA" con "MADRID · 1929", y a la derecha "3 parties activas / 6 abonados en línea" y un reloj de bolsillo con números romanos (IIII en lugar de IV).
+- **Panel:** moldura de madera con marco interior de latón fino y 4 tornillos en las esquinas. Contiene las 6 líneas en rejilla 3 × 2.
+- **Repisa de cuero** (con grano y pespunte), bajo una barra de latón:
+  - Izquierda: tarjeta de abonado mini ("ABONADO Nº 07", "Inés", muestra "Cable granate").
+  - Centro: "Conectada a Tertulia del café" en cursiva. Debajo, una fila con un punto por persona: "Lucía · hablando" (punto ámbar), "Andrés", "Inés (tú)". Al pie: "Tira del cable o haz doble clic en la clavija para colgar".
+  - Derecha: llave de micrófono (interruptor de latón) con la etiqueta "Micrófono abierto".
+- **Cable:** el cordón granate sale de la clavija 01, cruza el panel en diagonal y entra por el pasacables de la barra de latón. El estilo de arriba dice "casi recto". En esta pantalla el trazo es una diagonal larga con ligera curva.
+
+### Líneas del tablero (pantalla 3)
+
+| N.º | Nombre | Ocupación en Figma | Lámpara |
+|---|---|---|---|
+| 01 | Tertulia del café | 3 abonados | encendida (fuerte) |
+| 02 | Gran Vía 28 | Vacía | apagada |
+| 03 | Radio de galena | 1 abonado | encendida |
+| 04 | Verbena | Vacía | apagada |
+| 05 | Línea de guardia | 2 abonados | encendida |
+| 06 | Sala de estudio | Vacía | apagada |
+
+Cada línea, de arriba abajo: placa de latón, texto de ocupación, lámpara, pilotos, clavija. A la izquierda de la clavija hay un disco de latón con el número. La clavija 01, la tuya, aparece con el cable enchufado.
+
+### Componentes (página "Componentes")
+
+| Componente | Variantes | Tamaño |
+|---|---|---|
+| Lámpara (`18:179`) | `estado=apagada`, `encendida`, `hablando` | 32×32 |
+| Clavija (`18:453`) | `estado=normal`, `foco` (anillo ámbar), `enchufada` (con cordón) | 40×40 |
+| Placa (`18:454`) | única | 156×34 |
+| Puesto (`18:462`) | única: placa, "Vacía", lámpara, 4 pilotos y clavija con número | 156×168 |
+| Pilotos (`11:37`) | `personas=0` a `personas=4` | 39×6 |
+| Clavija macho (`8:47`) | única: vástago de latón, anillo negro, muelle y cordón granate | 24×126 |
+
+Texturas, sección "Texturas (generadas con IA de Figma)": `Textura / Nogal`, `Textura / Latón` y `Textura / Nogal HD`. Úsalas como referencia de material, no como imágenes finales.
+
+### Elementos de Figma que el archivo de estilo no recogía
+
+- Cabecera con contadores de parties y abonados, y reloj.
+- Repisa de cuero con tarjeta mini, indicación de estado y llave de micrófono.
+- Lista de nombres en la repisa ("Lucía · hablando", etc.).
+- Textos de ocupación bajo cada placa ("Vacía", "3 abonados").
+- Doble clic en la clavija para colgar.
+
+### Puntos a decidir antes de implementar
+
+- **Texto de estado.** `product.md` dice que el estado se lee en lámparas y cables, no en texto. Figma incluye contadores, "N abonados" y la lista de nombres. Hay que decidir cuáles se implementan.
+- **Llave de micrófono.** `Abonado.silenciado` existe en `lib/tipos.ts`, pero `EventosTablero` no tiene ningún evento para silenciar. Añadirlo cambia el contrato y requiere acuerdo de las tres specs.
+- **Doble clic.** Añadir al desenchufar por teclado (Escape) y por arrastre.
+- **Cable.** La regla de "casi recto" y la diagonal larga de la pantalla 3 no coinciden del todo. Manda Figma si hay conflicto, pero conviene confirmarlo.
