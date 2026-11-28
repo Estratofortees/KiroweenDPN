@@ -1,7 +1,7 @@
 import { RoomServiceClient } from "livekit-server-sdk";
 import { NextResponse } from "next/server";
 import { LINEAS } from "@/config/lineas";
-import type { EstadoTablero } from "@/lib/tipos";
+import type { Abonado, EstadoTablero } from "@/lib/tipos";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +15,18 @@ export async function GET() {
   }
 
   const cliente = new RoomServiceClient(url.replace("wss://", "https://"), key, secret);
-  const estado: EstadoTablero = {};
+  const tablero: EstadoTablero = { lineas: {} };
   for (const linea of LINEAS) {
     const participantes = await cliente.listParticipants(linea.sala).catch(() => []);
-    estado[linea.id] = {
-      abonados: participantes.map((p) => p.identity),
-      hablando: [],
-    };
+    const abonados: Abonado[] = participantes.map((p) => ({
+      identity: p.identity,
+      nombre: p.name || p.identity,
+      colorCable: p.attributes?.colorCable ?? "",
+      lineaActual: linea.id,
+      hablando: false, // LiveKit no lo da en listParticipants; llega por el mensaje "hablando"
+      silenciado: false,
+    }));
+    tablero.lineas[linea.id] = { abonados, alguienHabla: false };
   }
-  return NextResponse.json({ estado });
+  return NextResponse.json({ tablero });
 }
