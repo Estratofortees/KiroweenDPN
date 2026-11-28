@@ -23,8 +23,8 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - Cover the unknown-linea guard
     - _Requirements: 6.1, 6.2, 6.3_
 
-- [ ] 2. Implement pure Tablero logic in `lib/`
-  - [ ] 2.1 Create `lib/estado.ts` with `lamparaDeLinea` and `pilotosDeLinea`
+- [x] 2. Implement pure Tablero logic in `lib/`
+  - [x] 2.1 Create `lib/estado.ts` with `lamparaDeLinea` and `pilotosDeLinea`
     - Treat a missing `EstadoLinea` as empty (`apagada`, 0 pilotos)
     - Pilotos are `min(abonados.length, 4)`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 2.4_
@@ -37,7 +37,7 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - **Property 7: Piloto count tracks occupancy up to 4**
     - **Validates: Requirements 6.4**
 
-  - [ ] 2.4 Add `centroClavija` and `convertirCoordenadas` to `lib/cuerda.ts`
+  - [x] 2.4 Add `centroClavija` and `convertirCoordenadas` to `lib/cuerda.ts`
     - `centroClavija(linea)` reads `linea.fila` / `linea.columna`
     - `convertirCoordenadas` scales client coordinates through the bounding rect into Tablero space (1280x720)
     - _Requirements: 1.2, 3.2, 8.8_
@@ -46,7 +46,7 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - **Property 15: Coordinate conversion scales pointer position into Tablero space**
     - **Validates: Requirements 3.2**
 
-  - [ ] 2.6 Create `lib/suelta.ts` with the pure `manejarSuelta` decision function
+  - [x] 2.6 Create `lib/suelta.ts` with the pure `manejarSuelta` decision function
     - Return `sin_cambio`, `enchufar`, `desenchufar` or `rechazado` (capacidad) using `clavijaCercana` and the `estado` occupancy
     - Export the `ResultadoSuelta` type
     - _Requirements: 3.5, 3.6, 4.1, 4.2, 4.3, 4.4, 4.5_
