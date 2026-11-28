@@ -5,19 +5,23 @@ export interface Punto {
   y: number;
 }
 
+export type LineaId = string;
+
 export interface Linea {
-  id: string; // "L01"
+  id: LineaId; // "L01"
   nombre: string; // "Tertulia del café"
   sala: string; // nombre de la sala de LiveKit
   color: string;
-  posicion: { fila: number; columna: number };
+  fila: number;
+  columna: number;
   capacidad: number; // por defecto 8
 }
 
 export interface Abonado {
   identity: string;
   nombre: string;
-  lineaActual: string | null;
+  colorCable: string;
+  lineaActual: LineaId | null;
   hablando: boolean;
   silenciado: boolean;
 }
@@ -26,7 +30,7 @@ export interface Cable {
   abonado: string;
   color: string;
   extremo: Punto; // mientras se arrastra
-  linea: string | null; // cuando está enchufado
+  linea: LineaId | null; // cuando está enchufado
 }
 
 /** Por línea: abonados dentro y quién habla. */
@@ -34,15 +38,24 @@ export interface EstadoLinea {
   abonados: string[]; // identities
   hablando: string[]; // identities
 }
-export type EstadoTablero = Record<string, EstadoLinea>;
+
+export interface EstadoTablero {
+  lineas: Record<LineaId, { abonados: Abonado[]; alguienHabla: boolean }>;
+}
+
+export interface EventosTablero {
+  onEnchufar(lineaId: LineaId): void;
+  onDesenchufar(lineaId: LineaId): void;
+  onSonido(tipo: "enchufar" | "desenchufar" | "rebote"): void;
+}
 
 // Mensajes de la sala "centralita" (publishData, modo fiable).
 export type MensajeCentralita =
-  | { tipo: "enchufar"; abonado: string; linea: string }
-  | { tipo: "desenchufar"; abonado: string; linea: string }
-  | { tipo: "hablando"; abonado: string; linea: string; valor: boolean }
-  | { tipo: "estado"; estado: EstadoTablero }
-  | { tipo: "nueva_linea"; id: string; nombre: string }; // P1
+  | { tipo: "enchufar"; abonado: string; linea: LineaId }
+  | { tipo: "desenchufar"; abonado: string; linea: LineaId }
+  | { tipo: "hablando"; abonado: string; linea: LineaId; hablando: boolean }
+  | { tipo: "estado"; tablero: EstadoTablero }
+  | { tipo: "nueva_linea"; id: LineaId; nombre: string }; // P1
 
 export const SALA_CENTRALITA = "centralita";
 export const RADIO_ENCAJE_PX = 40;
