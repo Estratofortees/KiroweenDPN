@@ -23,7 +23,7 @@ export default function Tablero({ nombre }: { nombre: string }) {
   const cuerda = useRef<Cuerda>(crearCuerda(REPISA, REPISA));
   const objetivo = useRef<Punto>(REPISA);
 
-  const clavijas = LINEAS.map((l) => ({ id: l.id, centro: centroClavija(l.posicion.fila, l.posicion.columna) }));
+  const clavijas = LINEAS.map((l) => ({ id: l.id, centro: centroClavija(l.fila, l.columna) }));
 
   // Bucle de simulación.
   useEffect(() => {
@@ -76,7 +76,7 @@ export default function Tablero({ nombre }: { nombre: string }) {
         <Clavija
           key={l.id}
           linea={l}
-          centro={centroClavija(l.posicion.fila, l.posicion.columna)}
+          centro={centroClavija(l.fila, l.columna)}
           ocupacion={l.id === lineaActual ? 1 : 0}
           lampara={l.id === lineaActual ? "encendida" : "apagada"}
           alActivar={(id) => {

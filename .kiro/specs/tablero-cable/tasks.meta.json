@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Update `config/lineas.ts` to the `fila`/`columna` shape": [
+      {
+        "executionId": "b76f68f1-5064-49ba-8ebf-2d4a67884169",
+        "chatSessionId": "sess_54c848c7-d2f9-487c-82e9-4ac69d4a8515",
+        "timestamp": 1795887010278
+      },
+      {
+        "executionId": "b76f68f1-5064-49ba-8ebf-2d4a67884169",
+        "chatSessionId": "sess_54c848c7-d2f9-487c-82e9-4ac69d4a8515",
+        "timestamp": 1795887111185
+      }
+    ],
+    "1.2 Update `lib/centralita.ts` to the nested `EstadoTablero` shape": [
+      {
+        "executionId": "b76f68f1-5064-49ba-8ebf-2d4a67884169",
+        "chatSessionId": "sess_54c848c7-d2f9-487c-82e9-4ac69d4a8515",
+        "timestamp": 1795887010518
+      },
+      {
+        "executionId": "b76f68f1-5064-49ba-8ebf-2d4a67884169",
+        "chatSessionId": "sess_54c848c7-d2f9-487c-82e9-4ac69d4a8515",
+        "timestamp": 1795887111787
+      }
+    ],
+    "1. Align existing code with the shared contract in `lib/tipos.ts`": [
+      {
+        "executionId": "b76f68f1-5064-49ba-8ebf-2d4a67884169",
+        "chatSessionId": "sess_54c848c7-d2f9-487c-82e9-4ac69d4a8515",
+        "timestamp": 1795887111917
+      }
+    ]
+  }
+}
