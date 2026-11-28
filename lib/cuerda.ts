@@ -113,4 +113,25 @@ export function caminoSvg(puntos: Punto[]): string {
   return resto.reduce((d, p) => `${d} L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`, `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`);
 }
 
+/** Centro de la clavija de una línea en el espacio del Tablero (1280x720, rejilla 3x2). */
+export function centroClavija(linea: Linea): Punto {
+  return { x: 240 + linea.columna * 400, y: 160 + linea.fila * 200 };
+}
+
+/**
+ * Convierte coordenadas de cliente al espacio del Tablero (ancho x alto)
+ * escalando linealmente a través del rectángulo delimitador.
+ */
+export function convertirCoordenadas(
+  evento: { clientX: number; clientY: number },
+  rect: DOMRect,
+  ancho: number,
+  alto: number,
+): Punto {
+  return {
+    x: ((evento.clientX - rect.left) / rect.width) * ancho,
+    y: ((evento.clientY - rect.top) / rect.height) * alto,
+  };
+}
+
 export type { Linea };

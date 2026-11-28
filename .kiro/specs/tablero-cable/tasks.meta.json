@@ -31,6 +31,49 @@
         "chatSessionId": "sess_54c848c7-d2f9-487c-82e9-4ac69d4a8515",
         "timestamp": 1795887111917
       }
+    ],
+    "2.1 Create `lib/estado.ts` with `lamparaDeLinea` and `pilotosDeLinea`": [
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888457480
+      },
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888513288
+      }
+    ],
+    "2.4 Add `centroClavija` and `convertirCoordenadas` to `lib/cuerda.ts`": [
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888458042
+      },
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888514064
+      }
+    ],
+    "2.6 Create `lib/suelta.ts` with the pure `manejarSuelta` decision function": [
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888516298
+      },
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888554243
+      }
+    ],
+    "2. Implement pure Tablero logic in `lib/`": [
+      {
+        "executionId": "c85dd446-c5c0-4353-a169-7c92d344870d",
+        "chatSessionId": "sess_019ef83f-92a5-48c3-82fb-a64a88ab7dc6",
+        "timestamp": 1795888554520
+      }
     ]
   }
 }

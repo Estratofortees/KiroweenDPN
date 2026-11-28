@@ -1,0 +1,56 @@
+app/api/tablero/route.ts(1,35): error TS2307: Cannot find module 'livekit-server-sdk' or its corresponding type declarations.
+app/api/tablero/route.ts(2,30): error TS2307: Cannot find module 'next/server' or its corresponding type declarations.
+app/api/tablero/route.ts(10,15): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+app/api/tablero/route.ts(11,15): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+app/api/tablero/route.ts(12,18): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+app/api/tablero/route.ts(21,52): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/api/token/route.ts(1,29): error TS2307: Cannot find module 'livekit-server-sdk' or its corresponding type declarations.
+app/api/token/route.ts(2,30): error TS2307: Cannot find module 'next/server' or its corresponding type declarations.
+app/api/token/route.ts(5,18): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+app/api/token/route.ts(6,21): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+app/layout.tsx(1,32): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+app/layout.tsx(8,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+app/layout.tsx(9,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+app/layout.tsx(9,79): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+app/layout.tsx(10,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+app/page.tsx(3,26): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+components/Cable.tsx(5,10): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Clavija.tsx(14,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Clavija.tsx(18,19): error TS7006: Parameter 'e' implicitly has an 'any' type.
+components/Clavija.tsx(22,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Clavija.tsx(23,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Clavija.tsx(25,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Clavija.tsx(26,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Lampara.tsx(12,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Lampara.tsx(13,33): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Lampara.tsx(14,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Lampara.tsx(15,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Tablero.tsx(3,45): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+components/Tablero.tsx(33,44): error TS7006: Parameter 'p' implicitly has an 'any' type.
+components/Tablero.tsx(40,22): error TS2503: Cannot find namespace 'React'.
+components/Tablero.tsx(63,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Tablero.tsx(66,23): error TS7006: Parameter 'e' implicitly has an 'any' type.
+components/Tablero.tsx(74,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Tablero.tsx(74,41): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Tablero.tsx(77,11): error TS2322: Type '{ key: string; linea: Linea; centro: Punto; ocupacion: number; lampara: "apagada" | "encendida"; alActivar: (id: string) => void; }' is not assignable to type 'Props'.
+  Property 'key' does not exist on type 'Props'.
+components/Tablero.tsx(89,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/Tablero.tsx(97,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(3,42): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+components/TarjetaAbonado.tsx(15,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(16,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(18,9): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(18,42): error TS7006: Parameter 'e' implicitly has an 'any' type.
+components/TarjetaAbonado.tsx(19,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(20,7): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(20,38): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+components/TarjetaAbonado.tsx(21,5): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
+lib/cuerda.test.ts(1,38): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+lib/party.ts(1,33): error TS2307: Cannot find module 'livekit-client' or its corresponding type declarations.
+lib/party.ts(18,20): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+lib/party.ts(35,45): error TS7006: Parameter 's' implicitly has an 'any' type.
+lib/party.ts(35,77): error TS7006: Parameter 'p' implicitly has an 'any' type.
+vitest.config.ts(1,30): error TS2307: Cannot find module 'vitest/config' or its corresponding type declarations.
+vitest.config.ts(2,18): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+vitest.config.ts(5,41): error TS2304: Cannot find name '__dirname'.
+exit=0 
