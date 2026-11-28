@@ -1,10 +1,21 @@
+# Dependencias
 node_modules/
+
+# Next.js
 .next/
 out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Entorno
 .env
 .env.local
 .env*.local
+
+# Vercel
 .vercel
-next-env.d.ts
-*.tsbuildinfo
-# .kiro NO se ignora: el jurado lo revisa
+
+# Sistema operativo
+.DS_Store
+
+# Kiro: la carpeta .kiro NO se ignora (el jurado la revisa)
