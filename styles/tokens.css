@@ -1,0 +1,16 @@
+:root {
+  /* Provisionales: Diseño fija los definitivos en estilo-1929.md */
+  --color-nogal: #3b2618;
+  --color-laton: #b08d3c;
+  --color-ambar: #f2b134;
+  --color-cable-granate: #7a2230;
+  --color-cable-verde: #2f5233;
+  --color-cable-azul: #1f3a5f;
+  --color-cable-mostaza: #c9a227;
+
+  --fuente-placa: "Playfair Display", serif;
+  --fuente-tarjeta: "Special Elite", monospace;
+
+  --radio-encaje: 40px;
+  --ancho-tablero: 1280px;
+}
