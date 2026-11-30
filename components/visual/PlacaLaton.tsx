@@ -41,14 +41,14 @@ export default function PlacaLaton({ texto, x, y, ancho = 156, alto = 34 }: Prop
           <stop offset="1" style={{ stopColor: "var(--laton-base)" }} />
         </linearGradient>
       </defs>
-      <rect width={ancho} height={alto} style={{ rx: "var(--radio-pieza)" }} fill={`url(#${id})`} stroke="var(--laton-borde)" strokeWidth={1} />
+      <rect aria-hidden="true" width={ancho} height={alto} style={{ rx: "var(--radio-pieza)" }} fill={`url(#${id})`} stroke="var(--laton-borde)" strokeWidth={1} />
       {/* Filo de luz arriba, filo de sombra abajo */}
-      <line x1={5} y1={1.6} x2={ancho - 5} y2={1.6} stroke="var(--laton-brillo)" strokeWidth={1} opacity={0.55} />
-      <line x1={5} y1={alto - 1.6} x2={ancho - 5} y2={alto - 1.6} stroke="var(--tinta-laton)" strokeWidth={1} opacity={0.3} />
+      <line aria-hidden="true" x1={5} y1={1.6} x2={ancho - 5} y2={1.6} stroke="var(--laton-brillo)" strokeWidth={1} opacity={0.55} />
+      <line aria-hidden="true" x1={5} y1={alto - 1.6} x2={ancho - 5} y2={alto - 1.6} stroke="var(--tinta-laton)" strokeWidth={1} opacity={0.3} />
       <Tornillo x={9} y={alto / 2} radio={4} giro={-20} />
       <Tornillo x={ancho - 9} y={alto / 2} radio={4} giro={35} />
       {/* Texto grabado: reflejo claro debajo, tinta encima */}
-      <text x={ancho / 2} y={alto / 2 + 1.7} {...propsTexto} style={estiloTexto} fill="var(--laton-brillo)" opacity={0.55}>
+      <text aria-hidden="true" x={ancho / 2} y={alto / 2 + 1.7} {...propsTexto} style={estiloTexto} fill="var(--laton-brillo)" opacity={0.55}>
         {texto}
       </text>
       <text x={ancho / 2} y={alto / 2 + 1} {...propsTexto} style={estiloTexto} fill="var(--tinta-laton)">

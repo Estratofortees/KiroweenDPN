@@ -39,7 +39,7 @@ Note: the current code and the shared contract differ in places (for example `Li
 1. THE Tablero SHALL render one Clavija for each Linea defined in `config/lineas.ts`.
 2. THE Tablero SHALL arrange the Clavijas in a grid of 3 columns by 2 rows that fills the Tablero panel.
 3. THE Tablero SHALL render, for each Clavija, the Linea name, the occupancy, the Lampara, the Pilotos and the plug socket, in that order from top to bottom.
-4. THE Tablero SHALL scale its SVG content to the width of its container while preserving the 1280 by 720 aspect ratio.
+4. THE Tablero SHALL scale its SVG content to fit its container while preserving the 1280 by 800 aspect ratio. (Changed from 1280 by 720 to match the 1280×800 Escena of aspecto-centralita, Requisito 13.)
 5. THE Tablero SHALL present the Clavijas as the only means of choosing a Linea, without menus, room lists or buttons.
 
 ### Requirement 2: Rest State of the Cable
@@ -89,7 +89,7 @@ Note: the current code and the shared contract differ in places (for example `Li
 1. THE Tablero SHALL make each Clavija focusable with the Tab key.
 2. WHEN a Clavija has focus and the Usuario presses Enter or Space, THE Tablero SHALL plug the Cable into that Clavija with the same effects as a pointer drop on it.
 3. WHEN a Clavija has focus and the Usuario presses Escape while the Cable is plugged into any Clavija, THE Tablero SHALL unplug the Cable and return the Extremo to the Repisa.
-4. WHEN a Clavija has focus, THE Tablero SHALL show a visible focus ring of the amber color token around that Clavija.
+4. WHEN a Clavija has focus, THE Tablero SHALL show a visible focus ring of the light brass token (`--foco-anillo`) around that Clavija. (Changed from amber: amber is the lamp colour, see estilo-1929.md.)
 5. THE Tablero SHALL give each Clavija an `aria-label` containing the Linea name and the number of people in the Linea, using the singular "abonado" for 1 and the plural "abonados" otherwise.
 6. WHEN the Usuario double-clicks a Clavija, THE Tablero SHALL plug the Cable into that Clavija with the same effects as a pointer drop on it.
 
@@ -129,7 +129,7 @@ Note: the current code and the shared contract differ in places (for example `Li
 
 1. THE Cuerda SHALL keep its first point exactly at the origin and its last point exactly at the end after every simulation step.
 2. WHEN the origin and end are held fixed for 100 steps, THE Cuerda SHALL settle with its middle point below the straight line between origin and end, by a sag no greater than 10% of the origin-to-end distance.
-3. THE Cuerda SHALL limit each segment length to the rest length of 1.1 times the initial origin-to-end distance divided by the number of segments.
+3. THE Cuerda SHALL limit each segment length to the rest length set by the Repisa counterweight on every step: the current origin-to-end distance, plus a 1% slack scaled by the squared horizontal share of the span (no slack when the cord is vertical), divided by the number of segments. (Changed from "1.1 times the initial distance": a cord 10% longer than its span always sags 19-23%, which contradicts 8.2.)
 4. THE Cable SHALL be drawn with a granate-to-colored multi-layer stroke made of a 7 px dark outline, a 5.2 px base, a 3 px highlight band, a 1.2 px sheen and a dashed braid pattern `0.9 1.9`.
 5. THE Cable SHALL be drawn with a contact shadow near the plug and a distant shadow that diffuses downward.
 6. THE Cable SHALL leave the plug vertically and enter the Repisa grommet, fading darker under the brass lip.

@@ -223,6 +223,8 @@ The prework above identified several groups of redundant or overlapping candidat
 
 **Validates: Requirements 8.1**
 
+> Rope model (updated while closing task 3.2): the Repisa counterweight takes up slack every step. `longitudReposo(origen, extremo, n)` is the current span plus 1% slack times cos² of the span angle, divided by n-1. Gravity per point scales with segment length (`tramoReferencia` 150 px), a tension pass pulls each point toward its neighbours' midpoint (`tension` 0.3), damping is 0.94 and the solver runs 12 iterations. Measured worst sag after 100 steps is about 6.4% of the span.
+
 ### Property 9: Cuerda settles with bounded sag
 
 *For all* origin and end points with a non-zero distance between them, after 100 steps of `pasoCuerda` with both endpoints held fixed, the midpoint of the Cuerda SHALL lie on the side of the origin-end line that gravity pulls toward, and its perpendicular distance from that line SHALL be no greater than 10% of the origin-to-end distance.

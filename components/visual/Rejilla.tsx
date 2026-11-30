@@ -20,9 +20,12 @@ export default function Rejilla({ lineas, puesto, children }: Props) {
         <g key={linea.id}>{puesto?.(linea, centro)}</g>
       ))}
       {children}
-      {puestos.map(({ linea, centro }) => (
-        <PlacaLaton key={linea.id} texto={linea.nombre} x={centro.x} y={centro.y + PUESTO.placa} ancho={PLACA_ANCHO_REJILLA} />
-      ))}
+      {/* El nombre ya está en el aria-label de cada clavija: las placas no se leen dos veces. */}
+      <g aria-hidden="true" pointerEvents="none">
+        {puestos.map(({ linea, centro }) => (
+          <PlacaLaton key={linea.id} texto={linea.nombre} x={centro.x} y={centro.y + PUESTO.placa} ancho={PLACA_ANCHO_REJILLA} />
+        ))}
+      </g>
     </g>
   );
 }

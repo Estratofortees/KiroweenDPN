@@ -1,0 +1,107 @@
+/* Tarjeta de abonado y foco de teclado. Solo usa tokens de tokens.css. */
+
+.tarjeta-marco {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 2 * var(--espacio-4)));
+  margin: var(--espacio-8) auto;
+  padding: var(--espacio-6);
+  background: var(--cuero);
+  border: 2px solid var(--cuero-pespunte);
+  border-radius: var(--radio-pieza);
+  box-shadow: var(--sombra-pieza);
+}
+
+.tarjeta-papel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-6);
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: var(--radio-pieza);
+}
+
+.tarjeta-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo-grande);
+  font-weight: 700;
+}
+
+.tarjeta-etiqueta {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-etiqueta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tarjeta-campo {
+  padding: var(--espacio-2) 0;
+  font-family: var(--fuente-tarjeta);
+  font-size: var(--texto-titulo-grande);
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dotted var(--tinta);
+  border-radius: 0;
+}
+
+.tarjeta-cable {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0;
+  font-family: var(--fuente-tarjeta);
+  font-size: var(--texto-cuerpo);
+}
+
+.tarjeta-muestra {
+  width: 28px;
+  height: 8px;
+  border-radius: var(--espacio-1);
+  border: 1px solid var(--tinta);
+}
+
+.tarjeta-boton {
+  padding: var(--espacio-3) var(--espacio-4);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-cuerpo);
+  font-weight: 500;
+  color: var(--tinta-laton);
+  background: linear-gradient(var(--laton-claro), var(--laton-base));
+  border: 1px solid var(--laton-borde);
+  border-radius: var(--radio-pieza);
+  box-shadow: var(--sombra-pieza);
+  cursor: pointer;
+}
+
+.tarjeta-pie {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-etiqueta);
+}
+
+/* Foco visible: anillo de latón claro de 3 px separado 2 px. */
+.tarjeta-campo:focus-visible,
+.tarjeta-boton:focus-visible {
+  outline: var(--foco-grosor) solid var(--foco-anillo);
+  outline-offset: var(--foco-separacion);
+}
+
+/* Sobre el papel el latón claro solo da 1,65:1: un filete de tinta a cada lado del anillo
+   lo deja en 8,7:1 frente a lo que lo rodea. Fuera del papel (botón sobre papel también) igual. */
+.tarjeta-campo:focus-visible,
+.tarjeta-boton:focus-visible {
+  box-shadow:
+    0 0 0 var(--foco-separacion) var(--tinta),
+    0 0 0 calc(var(--foco-separacion) + var(--foco-grosor) + 1px) var(--tinta);
+}
+
+.tarjeta-campo:focus-visible {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.interruptor-ambiente:focus-visible {
+  outline: var(--foco-grosor) solid var(--foco-anillo);
+  outline-offset: var(--foco-separacion);
+}

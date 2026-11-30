@@ -42,46 +42,46 @@ Las tareas se ejecutan por orden y por separado. Las tareas 6, 7, 8 y 9 dependen
   - [x] 5.2 Dejar espacio suficiente para que el cable no tape el título de la sala
     - _Requisitos: 3.3, 7.7_
 
-- [ ] 6. CableTrenzado (depende de tablero-y-cable)
-  - [ ] 6.1 Crear `lib/geometriaCable.ts` con `holgura(puntos)` y `desplazamientoSombra(puntos, maximo)`, con tests de Vitest (extremos a 0, máximo en el punto más bajo, listas vacías o de un punto)
+- [x] 6. CableTrenzado (depende de tablero-y-cable)
+  - [x] 6.1 Crear `lib/geometriaCable.ts` con `holgura(puntos)` y `desplazamientoSombra(puntos, maximo)`, con tests de Vitest (extremos a 0, máximo en el punto más bajo, listas vacías o de un punto)
     - _Requisitos: 7.5, 7.6, 7.8_
-  - [ ] 6.2 Crear `components/visual/CableTrenzado.tsx`: aspecto trenzado en los cuatro colores, encima de la cuerda de `tablero-y-cable` (usa `puntos` de `lib/cuerda.ts` sin modificarla)
+  - [x] 6.2 Crear `components/visual/CableTrenzado.tsx`: aspecto trenzado en los cuatro colores, encima de la cuerda de `tablero-y-cable` (usa `puntos` de `lib/cuerda.ts` sin modificarla)
     - _Requisitos: 7.1, 7.2, 7.3, 7.8, 7.9, 2.2_
-  - [ ] 6.3 Estética 2,5D: el cordón cuelga por delante del panel y por detrás de las placas; su sombra se separa de la madera donde más cuelga
+  - [x] 6.3 Estética 2,5D: el cordón cuelga por delante del panel y por detrás de las placas; su sombra se separa de la madera donde más cuelga
     - _Requisitos: 7.4, 7.5, 7.6, 7.7, 14.1, 12.7_
-  - [ ] 6.4 Rebote al encajar y balanceo suave, sin tocar `puntos`; ninguno de los dos con reducir movimiento
+  - [x] 6.4 Rebote al encajar y balanceo suave, sin tocar `puntos`; ninguno de los dos con reducir movimiento
     - _Requisitos: 6.4, 9.2, 9.3, 9.4_
 
-- [ ] 7. TarjetaAbonado (depende de tablero-y-cable)
-  - [ ] 7.1 Crear `components/visual/TarjetaAbonado.tsx`: tarjeta de entrada con letra de máquina de escribir (Special Elite) para escribir el nombre, muestra de color de cable, botón de latón y pie
+- [x] 7. TarjetaAbonado (depende de tablero-y-cable)
+  - [x] 7.1 Crear `components/visual/TarjetaAbonado.tsx`: tarjeta de entrada con letra de máquina de escribir (Special Elite) para escribir el nombre, muestra de color de cable, botón de latón y pie
     - _Requisitos: 8.1, 8.2, 14.2, 14.5_
-  - [ ] 7.2 Conectar `components/TarjetaAbonado.tsx` con foco visible, etiqueta accesible y envío con Enter, manteniendo `alConfirmar`, 30 caracteres, recorte del nombre y foco inicial
+  - [x] 7.2 Conectar `components/TarjetaAbonado.tsx` con foco visible, etiqueta accesible y envío con Enter, manteniendo `alConfirmar`, 30 caracteres, recorte del nombre y foco inicial
     - _Requisitos: 8.3, 8.4, 12.1, 12.3, 2.2_
 
-- [ ] 8. Motor de sonido (depende de tablero-y-cable)
-  - [ ] 8.1 Crear el módulo en `lib/` que precarga y decodifica con Web Audio los archivos de `public/sonidos/` (`enchufar`, `desenchufar`, `conexion`, `timbre`, `ambiente`) y los reproduce desde `onSonido` (`rebote` más grave y suave); omite archivos ausentes y funciona en silencio sin Web Audio
+- [x] 8. Motor de sonido (depende de tablero-y-cable)
+  - [x] 8.1 Crear el módulo en `lib/` que precarga y decodifica con Web Audio los archivos de `public/sonidos/` (`enchufar`, `desenchufar`, `conexion`, `timbre`, `ambiente`) y los reproduce desde `onSonido` (`rebote` más grave y suave); omite archivos ausentes y funciona en silencio sin Web Audio
     - _Requisitos: 10.1, 10.2, 10.3, 10.4, 10.5, 10.10, 10.11, 10.12, 10.13_
-  - [ ] 8.2 El clic de enchufar suena en menos de 50 ms (buffers ya decodificados, sin decodificar al reproducir); test de Vitest con `AudioContext` simulado
+  - [x] 8.2 El clic de enchufar suena en menos de 50 ms (buffers ya decodificados, sin decodificar al reproducir); test de Vitest con `AudioContext` simulado
     - _Requisitos: 10.6_
-  - [ ] 8.3 El ambiente va en bucle a volumen muy bajo (ganancia 0,05), empieza tras el primer gesto del usuario y tiene un botón (`role="switch"`, "Sonido ambiente") para apagarlo; apagarlo no afecta a los sonidos de acción
+  - [x] 8.3 El ambiente va en bucle a volumen muy bajo (ganancia 0,05), empieza tras el primer gesto del usuario y tiene un botón (`role="switch"`, "Sonido ambiente") para apagarlo; apagarlo no afecta a los sonidos de acción
     - _Requisitos: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
-  - [ ] 8.4 El timbre suena cuando alguien entra en tu party (por diferencia entre estados de `EstadoTablero`, sin timbre por quienes ya estaban); `conexion` suena al entrar tú. Con tests de Vitest
+  - [x] 8.4 El timbre suena cuando alguien entra en tu party (por diferencia entre estados de `EstadoTablero`, sin timbre por quienes ya estaban); `conexion` suena al entrar tú. Con tests de Vitest
     - _Requisitos: 10.7, 10.8, 10.9, 10.12_
 
-- [ ] 9. Montaje final (depende de tablero-y-cable)
-  - [ ] 9.1 Sustituir los estilos provisionales de `tablero-y-cable` por las piezas de `components/visual/`, sin cambiar su comportamiento ni sus eventos; conservar `aria-label`, rol y `tabIndex` de las clavijas; un único cable (el propio)
+- [x] 9. Montaje final (depende de tablero-y-cable)
+  - [x] 9.1 Sustituir los estilos provisionales de `tablero-y-cable` por las piezas de `components/visual/`, sin cambiar su comportamiento ni sus eventos; conservar `aria-label`, rol y `tabIndex` de las clavijas; un único cable (el propio)
     - _Requisitos: 2.1, 2.2, 2.3, 2.4, 2.5, 5.1, 5.2, 12.4, 12.6, 1.5_
-  - [ ] 9.2 Añadir la repisa con pasacables, la clavija macho en reposo y el interruptor de ambiente; conectar el sonido en `app/page.tsx` sin cambiar `onEnchufar` ni `onDesenchufar`
+  - [x] 9.2 Añadir la repisa con pasacables, la clavija macho en reposo y el interruptor de ambiente; conectar el sonido en `app/page.tsx` sin cambiar `onEnchufar` ni `onDesenchufar`
     - _Requisitos: 3.6, 6.6, 10.3, 10.4, 10.5, 10.13, 11.4_
-  - [ ] 9.3 Revisar que se ve bien a 1280 px y a 1920 px: Escena de 1280×800 escalada y centrada, sin barras de desplazamiento y en un único SVG
+  - [x] 9.3 Revisar que se ve bien a 1280 px y a 1920 px: Escena de 1280×800 escalada y centrada, sin barras de desplazamiento y en un único SVG
     - _Requisitos: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
 
-- [ ] 10. Repaso de accesibilidad
-  - [ ] 10.1 Recorrer todo el tablero solo con teclado (Tab, Enter, Escape) y comprobar el anillo de foco de latón
+- [x] 10. Repaso de accesibilidad
+  - [x] 10.1 Recorrer todo el tablero solo con teclado (Tab, Enter, Escape) y comprobar el anillo de foco de latón
     - _Requisitos: 12.1, 12.2, 12.6_
-  - [ ] 10.2 Comprobar los contrastes de placas, tarjeta y botones
+  - [x] 10.2 Comprobar los contrastes de placas, tarjeta y botones
     - _Requisitos: 12.3_
-  - [ ] 10.3 Arreglar lo que falle (incluye ocultar a los lectores los elementos decorativos y comprobar que el estado no depende solo del color)
+  - [x] 10.3 Arreglar lo que falle (incluye ocultar a los lectores los elementos decorativos y comprobar que el estado no depende solo del color)
     - _Requisitos: 12.5, 12.7_
 
 ## Notes

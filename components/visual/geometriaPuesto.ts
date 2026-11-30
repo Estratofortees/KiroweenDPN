@@ -28,3 +28,13 @@ function limitar(valor: number, max: number): number {
 export function centroPuesto(fila: number, columna: number): Punto {
   return { x: COLUMNAS_X[limitar(columna, COLUMNAS_X.length - 1)], y: FILAS_Y[limitar(fila, FILAS_Y.length - 1)] };
 }
+
+/** Repisa de cuero bajo el panel, con la barra de latón arriba. */
+export const REPISA = { x: 108, y: 636, ancho: 1064, alto: 150, barra: 12 } as const;
+/** Boca del pasacables: origen del cordón y sitio de la clavija macho en reposo. */
+export const PASACABLES = { x: 640, y: 676 } as const;
+/** Tarjeta de abonado mini (esquina superior izquierda) e interruptor de ambiente (centro). */
+export const TARJETA_MINI = { x: 140, y: 662, ancho: 200, alto: 104 } as const;
+export const INTERRUPTOR = { x: 1120, y: 714 } as const;
+/** Cabecera sobre el panel. */
+export const CABECERA = { x: 640, y: 40, ancho: 260, alto: 40 } as const;

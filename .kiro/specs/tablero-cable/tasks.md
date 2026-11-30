@@ -71,32 +71,32 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - **Property 5: Capacity rejection**
     - **Validates: Requirements 4.5**
 
-- [~] 3. Test the existing rope and snap logic
+- [x] 3. Test the existing rope and snap logic
   - [x] 3.1 Write property test for fixed endpoints
     - **Property 8: Cuerda endpoints stay fixed**
     - **Validates: Requirements 8.1**
 
-  - [-] 3.2 Write property test for bounded sag
+  - [x] 3.2 Write property test for bounded sag
     - **Property 9: Cuerda settles with bounded sag**
     - **Validates: Requirements 8.2**
 
-  - [ ] 3.3 Write property test for segment length
+  - [x] 3.3 Write property test for segment length
     - **Property 10: Segment length stays within the rest length**
     - **Validates: Requirements 8.3**
 
-  - [ ] 3.4 Write property test for nearest Clavija
+  - [x] 3.4 Write property test for nearest Clavija
     - **Property 11: `clavijaCercana` returns the minimal-distance Clavija within radius**
     - **Validates: Requirements 9.1, 9.3**
 
-  - [ ] 3.5 Write property test for out-of-range snap
+  - [x] 3.5 Write property test for out-of-range snap
     - **Property 12: `clavijaCercana` returns null when nothing is in range**
     - **Validates: Requirements 9.2**
 
-  - [ ] 3.6 Write property test for path structure
+  - [x] 3.6 Write property test for path structure
     - **Property 13: `caminoSvg` structure matches point count**
     - **Validates: Requirements 9.4, 9.5**
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 5. Implement presentational components
@@ -124,8 +124,8 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - **Property 14: `aria-label` names the Linea and pluralizes correctly**
     - **Validates: Requirements 5.5**
 
-- [ ] 6. Implement the Tablero orchestration
-  - [ ] 6.1 Rework the structure of `components/Tablero.tsx`
+- [x] 6. Implement the Tablero orchestration
+  - [x] 6.1 Rework the structure of `components/Tablero.tsx`
     - Props: `nombre`, `estado`, `eventos?` (merged over no-op defaults), `abonadoId`
     - Derive `lineaActual` from `estado` instead of keeping it as state
     - SVG with viewBox 1280x720 scaled to container width, `touch-action: none`, `<title>Centralita de {nombre}`
@@ -134,14 +134,14 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - Use `lamparaDeLinea` and `pilotosDeLinea` for each Clavija
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 3.8, 7.6, 7.7, 8.7, 10.3, 10.4_
 
-  - [ ] 6.2 Implement pointer drag and rope loop
+  - [x] 6.2 Implement pointer drag and rope loop
     - Pointer down on the Extremo starts the drag; move converts coordinates via `convertirCoordenadas`
     - One `requestAnimationFrame` loop advances the Cuerda with the Repisa as origin and the Extremo as end
     - Release, cancel and leave all call the same `soltar()` path using the last known position
     - Pass `reducido` from `prefers-reduced-motion` to Cable
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 6.7_
 
-  - [ ] 6.3 Implement drop handling, keyboard and events
+  - [x] 6.3 Implement drop handling, keyboard and events
     - Call `manejarSuelta` and emit `onDesenchufar` before `onEnchufar`, with `onSonido("enchufar"/"desenchufar")`
     - Rejection returns the Extremo to its previous position and emits `onSonido("rebote")`
     - Enter/Space/double-click on a Clavija reuse the same drop path; Escape unplugs and returns the Extremo to the Repisa
@@ -162,17 +162,17 @@ Implementation language: TypeScript (React + SVG, Vitest, fast-check, Playwright
     - No-op defaults when `eventos` is omitted
     - _Requirements: 5.2, 5.3, 5.6, 7.1, 7.2, 7.3, 7.4, 7.7_
 
-- [ ] 7. Integration and wiring
-  - [ ] 7.1 Wire the Tablero into `app/page.tsx`
+- [x] 7. Integration and wiring
+  - [x] 7.1 Wire the Tablero into `app/page.tsx`
     - Pass `nombre`, `estado` and `abonadoId`, with `estado` built from the `{ lineas }` shape
     - Leave `eventos` to the voz-y-presencia spec (no-op defaults)
     - _Requirements: 7.6, 7.7_
 
-  - [ ]* 7.2 Write Playwright test for drag to a Clavija
+  - [x]* 7.2 Write Playwright test for drag to a Clavija
     - Drag the Cable from the Repisa to a Clavija and verify `onEnchufar` is called with that Linea id
     - _Requirements: 9.7_
 
-- [ ] 8. Final checkpoint - Ensure all tests pass
+- [x] 8. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -1,23 +1,35 @@
 "use client";
-
 import { useState, type FormEvent } from "react";
+import { COLORES_CABLE } from "@/config/lineas";
+import VisualTarjeta from "./visual/TarjetaAbonado";
 
-export default function TarjetaAbonado({ alConfirmar }: { alConfirmar: (nombre: string) => void }) {
+const MAX_NOMBRE = 30;
+
+export default function TarjetaAbonado({
+  alConfirmar,
+  colorCable = COLORES_CABLE[0],
+  nombreColor = "granate",
+}: {
+  alConfirmar: (nombre: string) => void;
+  colorCable?: string;
+  nombreColor?: string;
+}) {
   const [nombre, setNombre] = useState("");
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const limpio = nombre.trim();
+    const limpio = nombre.trim().slice(0, MAX_NOMBRE);
     if (limpio) alConfirmar(limpio);
   }
 
   return (
-    <form onSubmit={enviar} style={{ fontFamily: "var(--fuente-tarjeta)", padding: 32 }}>
-      <label>
-        Nombre del abonado
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={30} autoFocus />
-      </label>
-      <button type="submit">Confirmar</button>
-    </form>
+    <VisualTarjeta
+      valor={nombre}
+      onChange={setNombre}
+      onSubmit={enviar}
+      colorCable={colorCable}
+      nombreColor={nombreColor}
+      maxLength={MAX_NOMBRE}
+    />
   );
 }

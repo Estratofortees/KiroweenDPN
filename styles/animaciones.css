@@ -40,6 +40,32 @@
   animation: clavija-rebote var(--duracion-rebote) ease-out 1;
 }
 
+/* Cable enchufado y en reposo: balanceo suave. Solo transform sobre el grupo SVG, no toca los puntos de la cuerda */
+@keyframes cable-balanceo {
+  0%,
+  100% {
+    transform: rotate(-0.3deg);
+  }
+  50% {
+    transform: rotate(0.3deg);
+  }
+}
+@keyframes cable-balanceo-sombra {
+  0%,
+  100% {
+    transform: translateX(calc(var(--amplitud-balanceo) * -1));
+  }
+  50% {
+    transform: translateX(var(--amplitud-balanceo));
+  }
+}
+.cable-balanceo {
+  animation: cable-balanceo var(--duracion-balanceo) ease-in-out infinite;
+}
+.cable-balanceo-sombra {
+  animation: cable-balanceo-sombra var(--duracion-balanceo) ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lampara-halo {
     animation: none;
@@ -49,6 +75,10 @@
     transition: none;
   }
   .clavija-rebote {
+    animation: none;
+  }
+  .cable-balanceo,
+  .cable-balanceo-sombra {
     animation: none;
   }
 }

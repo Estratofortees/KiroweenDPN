@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { IBM_Plex_Sans, Playfair_Display, Special_Elite } from "next/font/google";
 import "@/styles/tokens.css";
 import "@/styles/animaciones.css";
+import "@/styles/tarjeta.css";
+import "@/styles/tablero.css";
 
 const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
 const specialElite = Special_Elite({ subsets: ["latin"], weight: "400", variable: "--font-special-elite", display: "swap" });
