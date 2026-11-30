@@ -242,19 +242,17 @@ export function centroClavija(linea: Pick<Linea, "fila" | "columna">): Punto {
 }
 
 /**
- * Convierte coordenadas de cliente al espacio del Tablero (ancho x alto)
- * escalando linealmente a través del rectángulo delimitador.
+ * Pasa un evento de puntero a coordenadas del escenario de 1280×800. Se llama en cada evento con
+ * las medidas de ese momento: vale tras un resize, con zoom del navegador y dentro de un contenedor
+ * escalado con transform (getBoundingClientRect ya incluye esa escala). Respeta las franjas de
+ * preserveAspectRatio "xMidYMid meet".
  */
-export function convertirCoordenadas(
-  evento: { clientX: number; clientY: number },
-  rect: DOMRect,
-  ancho: number,
-  alto: number,
-): Punto {
-  return {
-    x: ((evento.clientX - rect.left) / rect.width) * ancho,
-    y: ((evento.clientY - rect.top) / rect.height) * alto,
-  };
+export function punteroAEscenario(e: { clientX: number; clientY: number }, svg: SVGSVGElement): Punto {
+  const r = svg.getBoundingClientRect();
+  const k = Math.min(r.width / ANCHO_TABLERO, r.height / ALTO_TABLERO); // preserveAspectRatio "xMidYMid meet"
+  const ox = r.left + (r.width - ANCHO_TABLERO * k) / 2;
+  const oy = r.top + (r.height - ALTO_TABLERO * k) / 2;
+  return { x: (e.clientX - ox) / k, y: (e.clientY - oy) / k };
 }
 
 export type { Linea };

@@ -1,19 +1,23 @@
 /* Maquetación de la Escena y foco del Tablero. Solo usa tokens de tokens.css. */
 
+/* Color medio del ambiente, por si la imagen tarda en cargar. */
 html,
 body {
+  margin: 0;
   height: 100%;
   overflow: hidden;
+  background: var(--fondo-escena);
 }
 
-/* La Escena de 1280×800 se escala para caber en la ventana, centrada y sin deformarse. */
+/* Pantallas 2 y 3: contenedor a sangre con el ambiente. Dentro, el SVG de 1280×800 se escala solo
+   (viewBox + preserveAspectRatio meet) y no tiene fondo propio. */
 .escena {
   position: fixed;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--fondo-escena);
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: url(/figma/fondos/tablero-ambiente.png) center / cover no-repeat;
 }
 
 .tablero {
@@ -23,12 +27,14 @@ body {
   user-select: none;
 }
 
-/* La pantalla 1 es un escenario de 1280×800 escalado: no se desplaza. */
+/* Pantalla 1: contenedor a sangre con la madera; dentro, el escenario de 1280×800 escalado. */
 .escena-tarjeta {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100dvh;
   overflow: hidden;
-  background: var(--fondo-escena);
+  background: url(/figma/fondos/tarjeta-ambiente.png) center / cover no-repeat;
 }
 
 /* Las piezas SVG dibujan su propio anillo de latón (variante "foco"), que sustituye al del navegador. */

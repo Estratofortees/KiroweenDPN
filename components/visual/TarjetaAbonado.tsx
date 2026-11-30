@@ -11,7 +11,8 @@ interface Props {
 }
 /**
  * Pantalla 1: escenario fijo de 1280×800 escalado a la ventana. Todo el decorado (marco, placa,
- * tarjeta, rótulos y línea del campo) está en fondos/tarjeta.png; encima van solo el campo, la
+ * tarjeta, rótulos y línea del campo) está en fondos/tarjeta-centro.png (la madera es el ambiente
+ * del contenedor .escena-tarjeta); encima van solo el campo, la
  * fila de color y el botón, en coordenadas del escenario. La lógica está en components/TarjetaAbonado.
  */
 export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColor, maxLength = 30 }: Props) {
@@ -21,7 +22,7 @@ export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColo
       className="tarjeta-escenario"
       style={{ transform: `translate(-50%, -50%) scale(${escala ?? 1})`, opacity: escala === null ? 0 : 1 }}
     >
-      <Image className="tarjeta-fondo" src="/figma/fondos/tarjeta.png" width={1280} height={800} alt="" priority unoptimized draggable={false} />
+      <Image className="tarjeta-fondo" src="/figma/fondos/tarjeta-centro.png" width={1280} height={800} alt="" priority unoptimized draggable={false} />
       <form onSubmit={onSubmit}>
         <h1 className="solo-lectores">Tarjeta de abonado</h1>
         <label htmlFor="nombre-abonado" className="solo-lectores">

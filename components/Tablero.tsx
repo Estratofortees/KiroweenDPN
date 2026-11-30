@@ -5,10 +5,10 @@ import {
   ALTO_TABLERO,
   ANCHO_TABLERO,
   centroClavija,
-  convertirCoordenadas,
   crearCuerda,
   pasoCuerda,
   PASO_CUERDA_MS,
+  punteroAEscenario,
   type Cuerda,
 } from "@/lib/cuerda";
 import { lamparaDeLinea, pilotosDeLinea } from "@/lib/estado";
@@ -180,16 +180,11 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     setExtremo(objetivo.current);
   }
 
+  /** Puntero → escenario, con las medidas del SVG en este mismo evento. */
   function aTablero(e: EventoPuntero<Element>): Punto {
-    const svg = (e.currentTarget as Element).closest("svg");
-    if (!svg) return objetivo.current;
-    // Con preserveAspectRatio "meet" la Escena no ocupa todo el SVG: se usa el rectángulo
-    // donde se dibuja de verdad (matriz de pantalla), no la caja del elemento.
-    const m = svg.getScreenCTM();
-    const zona = m
-      ? new DOMRect(m.e, m.f, ANCHO_TABLERO * m.a, ALTO_TABLERO * m.d)
-      : svg.getBoundingClientRect();
-    return convertirCoordenadas(e, zona, ANCHO_TABLERO, ALTO_TABLERO);
+    const el = e.currentTarget as Element;
+    const svg = el instanceof SVGSVGElement ? el : (el as SVGElement).ownerSVGElement;
+    return svg ? punteroAEscenario(e, svg) : objetivo.current;
   }
 
   function empezar(e: EventoPuntero<SVGCircleElement>) {
@@ -215,6 +210,8 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   function terminar(e: EventoPuntero<SVGSVGElement>) {
     const a = arrastre.current;
     if (!a || e.pointerId !== a.id) return;
+    // pointerup trae su propia posición: se convierte con las medidas de ahora.
+    if (e.type === "pointerup") objetivo.current = aTablero(e);
     arrastre.current = null;
     setArrastrando(false);
     soltarEn(objetivo.current, a.origen);
@@ -262,8 +259,7 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
         onLostPointerCapture={terminar}
       >
         <title>{`Centralita de ${nombre}`}</title>
-        <rect width={ANCHO_TABLERO} height={ALTO_TABLERO} fill="var(--fondo-escena)" aria-hidden="true" />
-        <image href="/figma/fondos/tablero.png" x={0} y={0} width={ANCHO_TABLERO} height={ALTO_TABLERO} aria-hidden="true" pointerEvents="none" />
+        <image href="/figma/fondos/tablero-centro.png" x={0} y={0} width={ANCHO_TABLERO} height={ALTO_TABLERO} aria-hidden="true" pointerEvents="none" />
         <Reloj />
         <Contadores parties={partiesActivas} abonados={abonadosEnLinea} />
         <Repisa
