@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Centros de clavija en el lienzo 1280×800 (lib/cuerda.ts) y boca del pasacables.
 const CLAVIJA_L01 = { x: 295, y: 291 };
 const CLAVIJA_L05 = { x: 640, y: 531 };
-const AGARRE_REPOSO = { x: 640, y: 646 };
+const AGARRE_REPOSO = { x: 812, y: 600 };
 
 async function entrar(page: Page, nombre = "Inés") {
   await page.goto("/");
@@ -60,13 +60,8 @@ test("con teclado: Tab recorre, Enter enchufa, Escape desenchufa y el foco es de
   await page.keyboard.press("Tab");
   await expect(clavijas.nth(0)).toBeFocused();
   await expect(clavijas.nth(0)).toHaveAttribute("aria-label", "Tertulia del café, 0 abonados");
-  await expect(page.locator('[data-linea="L01"] [data-foco="true"]')).toHaveCount(1);
-  const anillo = await page.locator('[data-linea="L01"] [data-foco="true"]').evaluate((el) => ({
-    trazo: getComputedStyle(el).stroke,
-    grosor: el.getAttribute("stroke-width"),
-  }));
-  expect(anillo).toEqual({ trazo: "rgb(216, 180, 108)", grosor: "3" });
-
+  // El anillo de latón va dentro de clavija/foco.png.
+  await expect(page.locator('[data-linea="L01"] [data-variante="foco"] image')).toHaveAttribute("href", "/figma/clavija/foco.png");
   await page.keyboard.press("Tab");
   await expect(clavijas.nth(1)).toBeFocused();
   await page.keyboard.press("Enter");
@@ -122,7 +117,7 @@ test("accesibilidad: decorados ocultos, estado sin depender solo del color y foc
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
   const foco = await campo.evaluate((el) => getComputedStyle(el).outlineStyle + " " + getComputedStyle(el).outlineWidth);
-  expect(foco).toBe("solid 3px");
+  expect(foco).toBe("solid 2px");
   await campo.fill("Inés");
   await page.keyboard.press("Enter");
   const arbol = await page.locator("svg.tablero").evaluate((svg) => {

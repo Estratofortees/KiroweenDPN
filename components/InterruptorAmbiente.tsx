@@ -32,32 +32,23 @@ export default function InterruptorAmbiente({ x, y }: { x: number; y: number }) 
       onBlur={alPerderFoco}
       style={{ cursor: "pointer" }}
     >
-      <text
-        x={-30}
-        y={0}
-        textAnchor="end"
-        dominantBaseline="central"
-        fill="var(--texto-suave)"
+      {/* Una sola imagen (llave abierta): apagado se muestra volteada y atenuada. */}
+      <image
+        href="/figma/interruptor/abierto.png"
+        width={82}
+        height={50}
+        transform={ambienteActivo ? undefined : "translate(82 0) scale(-1 1)"}
+        opacity={ambienteActivo ? 1 : 0.6}
         aria-hidden="true"
-        style={{ fontFamily: "var(--fuente-texto)", fontSize: "var(--texto-etiqueta)" }}
-      >
-        Sonido ambiente
-      </text>
-      {/* Zona de clic algo mayor que la palanca */}
-      <rect x={-26} y={-16} width={52} height={32} fill="transparent" />
-      <rect x={-18} y={-10} width={36} height={20} rx={10} fill="var(--luz-apagada)" stroke="var(--laton-borde)" strokeWidth={1} />
-      {/* La posición de la palanca y el relleno distinguen el estado, no solo el color. */}
-      <circle
-        cx={ambienteActivo ? 8 : -8}
-        cy={0}
-        r={7}
-        fill={ambienteActivo ? "var(--laton-claro)" : "var(--laton-oscuro)"}
-        stroke="var(--laton-borde)"
-        strokeWidth={0.8}
+        pointerEvents="none"
       />
-      {foco && (
-        <rect x={-23.5} y={-15.5} width={47} height={31} rx={15.5} fill="none" stroke="var(--foco-anillo)" strokeWidth={3} data-foco="true" />
-      )}
+      <text x={84} y={9} dominantBaseline="hanging" fill="var(--texto-suave)" aria-hidden="true" style={{ fontFamily: "var(--fuente-texto)", fontSize: "12px" }}>
+        <tspan x={84}>Sonido</tspan>
+        <tspan x={84} dy={15}>ambiente</tspan>
+      </text>
+      {/* Zona de clic: la llave y su rótulo */}
+      <rect x={0} y={0} width={150} height={50} fill="transparent" />
+      {foco && <rect x={5} y={5} width={72} height={40} rx={10} fill="none" stroke="var(--foco-anillo)" strokeWidth={3} data-foco="true" />}
     </g>
   );
 }

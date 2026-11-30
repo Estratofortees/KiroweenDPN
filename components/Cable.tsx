@@ -6,10 +6,6 @@ interface CableProps {
   puntos: Punto[];
   /** Color del abonado (`Abonado.colorCable`), uno de `COLORES_CABLE`. */
   color: string;
-  /** prefers-reduced-motion: sin balanceo. */
-  reducido?: boolean;
-  /** Enchufado y quieto: balanceo suave. */
-  enReposo?: boolean;
 }
 
 const TONOS: ColorCable[] = ["granate", "verde", "azul", "mostaza"];
@@ -20,7 +16,7 @@ export function tonoDeColor(color: string): ColorCable {
   return TONOS[i] ?? "granate";
 }
 
-/** Cordón del usuario. El aspecto está en visual/CableTrenzado. */
-export default function Cable({ puntos, color, reducido = false, enReposo = false }: CableProps) {
-  return <CableTrenzado puntos={puntos} tono={tonoDeColor(color)} reducido={reducido} enReposo={enReposo} />;
+/** Cordón del usuario. El aspecto está en visual/CableTrenzado. Sin balanceo. */
+export default function Cable({ puntos, color }: CableProps) {
+  return <CableTrenzado puntos={puntos} tono={tonoDeColor(color)} />;
 }

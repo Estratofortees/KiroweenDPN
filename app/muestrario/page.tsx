@@ -4,7 +4,6 @@ import { useState } from "react";
 import { LINEAS } from "@/config/lineas";
 import Clavija, { type VarianteClavija } from "@/components/visual/Clavija";
 import Lampara from "@/components/visual/Lampara";
-import PanelMadera from "@/components/visual/PanelMadera";
 import PilotoAbonado from "@/components/visual/PilotoAbonado";
 import Rejilla from "@/components/visual/Rejilla";
 import { ESCENA, PUESTO } from "@/components/visual/geometriaPuesto";
@@ -57,7 +56,7 @@ export default function Muestrario() {
         role="img"
         aria-label="Muestrario de piezas visuales de la Centralita"
       >
-        <PanelMadera />
+        <image href="/figma/fondos/tablero.png" x={0} y={0} width={ESCENA.ancho} height={ESCENA.alto} aria-hidden="true" />
         <Rejilla
           lineas={LINEAS}
           puesto={(linea, centro) => {

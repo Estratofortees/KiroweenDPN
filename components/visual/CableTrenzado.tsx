@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { caminoSvg } from "@/lib/cuerda";
+import { caminoSuave } from "@/lib/cuerda";
 import { desplazamientoSombra } from "@/lib/geometriaCable";
 import type { Punto } from "@/lib/tipos";
 
@@ -10,44 +10,41 @@ interface Props {
   puntos: Punto[];
   /** Uno de los cuatro colores de cable: toma sus tonos de `styles/tokens.css`. */
   tono: ColorCable;
-  /** Con movimiento reducido no hay balanceo. */
-  reducido?: boolean;
-  /** El cable está enchufado y quieto: se balancea suavemente. */
-  enReposo?: boolean;
 }
 
-const SALIDA_VERTICAL_PX = 24; // tramo vertical que sale de la clavija
 const SEPARACION_MAXIMA_PX = 14; // separación de la sombra lejana donde más cuelga
 const PUNTOS_CONTACTO = 4; // puntos de cada extremo que reciben la sombra de contacto
+/** Textura de algodón trenzado (gris neutro) que se repite cada 30 px. */
+export const TRENZADO = { href: "/figma/texturas/trenzado.png", lado: 30 } as const;
 
-const tokens = (t: ColorCable) => ({
-  base: `var(--cable-${t})`,
-  oscuro: `var(--cable-${t}-oscuro)`,
-  brillo: `var(--cable-${t}-brillo)`,
-});
+/** Patrón SVG con la textura de trenzado. Va dentro de un <defs>. */
+export function PatronTrenzado({ id }: { id: string }) {
+  return (
+    <pattern id={id} patternUnits="userSpaceOnUse" width={TRENZADO.lado} height={TRENZADO.lado}>
+      <image href={TRENZADO.href} width={TRENZADO.lado} height={TRENZADO.lado} />
+    </pattern>
+  );
+}
 
 /**
- * Cordón del abonado: sombra lejana, sombra de contacto y cinco capas de trazo.
- * Solo aspecto. Devuelve un grupo SVG que el montaje coloca delante del panel y detrás de las placas.
- * Con menos de dos puntos no dibuja nada.
+ * Cordón del abonado: sombra lejana, sombras de contacto, borde, cuerpo, trenzado (multiply),
+ * luz del trenzado (overlay) y brillo. Los extremos son rectos (butt) para empalmar con el muelle
+ * o con la clavija macho. Solo aspecto. Con menos de dos puntos no dibuja nada.
  */
-export default function CableTrenzado({ puntos, tono, reducido = false, enReposo = false }: Props) {
+export default function CableTrenzado({ puntos, tono }: Props) {
   const uid = useId().replace(/:/g, "");
   if (puntos.length < 2) return null;
 
-  const fin = puntos[puntos.length - 1];
-  const trazo = [...puntos.slice(0, -1), { x: fin.x, y: fin.y + SALIDA_VERTICAL_PX }, fin];
+  const trazo = puntos;
   const desplazamientos = desplazamientoSombra(trazo, SEPARACION_MAXIMA_PX);
   const lejana = trazo.map((p, i) => ({ x: p.x + desplazamientos[i].x + 3, y: p.y + desplazamientos[i].y + 4 }));
 
-  const d = caminoSvg(trazo);
-  const dLejana = caminoSvg(lejana);
-  const dContactoFin = caminoSvg(trazo.slice(-PUNTOS_CONTACTO));
-  const dContactoInicio = caminoSvg(trazo.slice(0, PUNTOS_CONTACTO));
-  const c = tokens(tono);
-  const capa = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  const balanceo = enReposo && !reducido;
-  const pivote = { transformOrigin: `${fin.x}px ${fin.y}px` };
+  const d = caminoSuave(trazo, true);
+  const dLejana = caminoSuave(lejana, true);
+  const dContactoFin = caminoSuave(trazo.slice(-PUNTOS_CONTACTO));
+  const dContactoInicio = caminoSuave(trazo.slice(0, PUNTOS_CONTACTO));
+  const trenzado = `url(#${uid}-trenzado)`;
+  const capa = { fill: "none", strokeLinecap: "butt", strokeLinejoin: "round" } as const;
 
   return (
     <g data-capa="cable" data-tono={tono} pointerEvents="none" aria-hidden="true">
@@ -58,50 +55,26 @@ export default function CableTrenzado({ puntos, tono, reducido = false, enReposo
         <filter id={`${uid}-lejana`} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation={5} />
         </filter>
+        <PatronTrenzado id={`${uid}-trenzado`} />
       </defs>
-      <g className={balanceo ? "cable-balanceo" : undefined} style={pivote}>
-        <g className={balanceo ? "cable-balanceo-sombra" : undefined}>
-          <path
-            {...capa}
-            d={dLejana}
-            stroke="var(--tinta)"
-            strokeWidth={6}
-            opacity={0.22}
-            filter={`url(#${uid}-lejana)`}
-          />
-        </g>
-        {[dContactoInicio, dContactoFin].map((dc, i) => (
-          <path
-            key={i}
-            {...capa}
-            d={dc}
-            stroke="var(--tinta)"
-            strokeWidth={6}
-            opacity={0.5}
-            transform="translate(2 3)"
-            filter={`url(#${uid}-contacto)`}
-          />
-        ))}
-        <path {...capa} d={d} stroke={c.oscuro} strokeWidth="var(--cable-ancho-borde)" />
-        <path {...capa} d={d} stroke={c.base} strokeWidth="var(--cable-ancho-cuerpo)" />
-        <path {...capa} d={d} stroke={c.brillo} strokeWidth="var(--cable-ancho-relieve)" />
+      <path {...capa} d={dLejana} stroke="var(--tinta)" strokeWidth={6} opacity={0.22} filter={`url(#${uid}-lejana)`} />
+      {[dContactoInicio, dContactoFin].map((dc, i) => (
         <path
+          key={i}
           {...capa}
-          d={d}
-          stroke="var(--laton-brillo)"
-          strokeWidth="var(--cable-ancho-brillo)"
-          opacity={0.55}
+          d={dc}
+          stroke="var(--tinta)"
+          strokeWidth={6}
+          opacity={0.5}
+          transform="translate(2 3)"
+          filter={`url(#${uid}-contacto)`}
         />
-        <path
-          {...capa}
-          d={d}
-          stroke={c.oscuro}
-          strokeWidth="var(--cable-ancho-cuerpo)"
-          strokeLinecap="butt"
-          strokeDasharray="var(--cable-trenzado)"
-          opacity={0.45}
-        />
-      </g>
+      ))}
+      <path {...capa} d={d} stroke={`var(--cable-${tono}-oscuro)`} strokeWidth={7.5} />
+      <path {...capa} d={d} stroke={`var(--cable-${tono})`} strokeWidth={6} />
+      <path {...capa} d={d} stroke={trenzado} strokeWidth={6} opacity={0.9} style={{ mixBlendMode: "multiply" }} />
+      <path {...capa} d={d} stroke={trenzado} strokeWidth={6} opacity={0.5} style={{ mixBlendMode: "overlay" }} />
+      <path {...capa} d={d} stroke="white" strokeWidth={1.4} opacity={0.18} transform="translate(-1.2 -0.6)" />
     </g>
   );
 }

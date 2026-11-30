@@ -4,6 +4,7 @@ import type { Linea, LineaId, Punto } from "@/lib/tipos";
 import Lampara, { type EstadoLampara } from "./Lampara";
 import useFocoVisible from "./useFocoVisible";
 import ClavijaVisual from "./visual/Clavija";
+import Ocupacion from "./visual/Ocupacion";
 import PilotoAbonado from "./visual/PilotoAbonado";
 import { PUESTO } from "./visual/geometriaPuesto";
 
@@ -27,7 +28,7 @@ export function etiquetaClavija(nombre: string, ocupacion: number): string {
 }
 
 /**
- * Puesto de una línea: lámpara, pilotos y toma con número. La placa con el nombre la dibuja la
+ * Puesto de una línea: ocupación, lámpara, pilotos y toma con número. La placa con el nombre la dibuja la
  * Rejilla por encima del cable. El anillo de foco es de latón claro y sustituye al contorno del navegador.
  */
 export default function Clavija({ linea, centro, ocupacion, pilotos, lampara, enchufada = false, alActivar, alEscape }: Props) {
@@ -56,6 +57,7 @@ export default function Clavija({ linea, centro, ocupacion, pilotos, lampara, en
       onBlur={alPerderFoco}
       data-linea={linea.id}
     >
+      <Ocupacion centro={centro} ocupacion={ocupacion} hablando={lampara === "hablando"} />
       <Lampara estado={lampara} x={centro.x} y={centro.y + PUESTO.lampara} />
       <PilotoAbonado cantidad={nPilotos} maximo={MAX_PILOTOS} x={centro.x} y={centro.y + PUESTO.pilotos} />
       <ClavijaVisual

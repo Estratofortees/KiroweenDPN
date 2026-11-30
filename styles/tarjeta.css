@@ -1,107 +1,176 @@
-/* Tarjeta de abonado y foco de teclado. Solo usa tokens de tokens.css. */
-
-.tarjeta-marco {
-  box-sizing: border-box;
-  width: min(440px, calc(100vw - 2 * var(--espacio-4)));
-  margin: var(--espacio-8) auto;
-  padding: var(--espacio-6);
-  background: var(--cuero);
-  border: 2px solid var(--cuero-pespunte);
-  border-radius: var(--radio-pieza);
-  box-shadow: var(--sombra-pieza);
+/* Pantalla 1: escenario de 1280×800 escalado con transform. Las medidas son px del escenario.
+   El decorado está entero en fondos/tarjeta.png; aquí solo se colocan el campo, la muestra y el botón. */
+.tarjeta-escenario {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ancho-escena);
+  height: var(--alto-escena);
+  transform-origin: center;
 }
-
-.tarjeta-papel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
-  padding: var(--espacio-6);
-  background: var(--papel);
-  color: var(--tinta);
-  border-radius: var(--radio-pieza);
+.tarjeta-escenario img {
+  display: block;
+  user-select: none;
 }
-
-.tarjeta-titulo {
+.tarjeta-fondo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ancho-escena);
+  height: var(--alto-escena);
+}
+.tarjeta-escenario form {
+  position: absolute;
+  inset: 0;
   margin: 0;
-  font-family: var(--fuente-titulo);
-  font-size: var(--texto-titulo-grande);
-  font-weight: 700;
 }
-
-.tarjeta-etiqueta {
-  font-family: var(--fuente-texto);
-  font-size: var(--texto-etiqueta);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .tarjeta-campo {
-  padding: var(--espacio-2) 0;
+  position: absolute;
+  left: 444px;
+  top: 404px;
+  width: 392px;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
   font-family: var(--fuente-tarjeta);
-  font-size: var(--texto-titulo-grande);
+  font-size: 24px;
   color: var(--tinta);
   background: transparent;
   border: 0;
-  border-bottom: 2px dotted var(--tinta);
-  border-radius: 0;
+  border-radius: 4px;
+  outline: none;
 }
-
-.tarjeta-cable {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-2);
-  margin: 0;
-  font-family: var(--fuente-tarjeta);
-  font-size: var(--texto-cuerpo);
+/* La imagen del botón va aparte, en (432, 481); el <button> real, transparente, encima en (444, 493). */
+.tarjeta-boton-imagen {
+  position: absolute;
+  left: 432px;
+  top: 481px;
+  width: 416px;
+  height: 72px;
+  pointer-events: none;
 }
-
-.tarjeta-muestra {
-  width: 28px;
-  height: 8px;
-  border-radius: var(--espacio-1);
-  border: 1px solid var(--tinta);
-}
-
 .tarjeta-boton {
-  padding: var(--espacio-3) var(--espacio-4);
-  font-family: var(--fuente-texto);
-  font-size: var(--texto-cuerpo);
-  font-weight: 500;
-  color: var(--tinta-laton);
-  background: linear-gradient(var(--laton-claro), var(--laton-base));
-  border: 1px solid var(--laton-borde);
-  border-radius: var(--radio-pieza);
-  box-shadow: var(--sombra-pieza);
-  cursor: pointer;
-}
-
-.tarjeta-pie {
+  position: absolute;
+  left: 444px;
+  top: 493px;
+  width: 392px;
+  height: 48px;
   margin: 0;
-  font-family: var(--fuente-texto);
-  font-size: var(--texto-etiqueta);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
 }
-
-/* Foco visible: anillo de latón claro de 3 px separado 2 px. */
+.tarjeta-boton-imagen:has(~ .tarjeta-boton:active) {
+  transform: translateY(1px);
+  filter: brightness(0.92);
+}
+/* Foco solo con teclado: contorno de 2 px en latón claro, separado 2 px, radio 4. */
 .tarjeta-campo:focus-visible,
-.tarjeta-boton:focus-visible {
-  outline: var(--foco-grosor) solid var(--foco-anillo);
-  outline-offset: var(--foco-separacion);
+.tarjeta-boton:focus-visible,
+.selector-color-disparador:focus-visible,
+.selector-color-opcion:focus-visible {
+  outline: 2px solid var(--laton-claro);
+  outline-offset: 2px;
 }
-
-/* Sobre el papel el latón claro solo da 1,65:1: un filete de tinta a cada lado del anillo
-   lo deja en 8,7:1 frente a lo que lo rodea. Fuera del papel (botón sobre papel también) igual. */
-.tarjeta-campo:focus-visible,
-.tarjeta-boton:focus-visible {
-  box-shadow:
-    0 0 0 var(--foco-separacion) var(--tinta),
-    0 0 0 calc(var(--foco-separacion) + var(--foco-grosor) + 1px) var(--tinta);
-}
-
-.tarjeta-campo:focus-visible {
-  background: rgba(0, 0, 0, 0.04);
-}
-
 .interruptor-ambiente:focus-visible {
   outline: var(--foco-grosor) solid var(--foco-anillo);
   outline-offset: var(--foco-separacion);
+}
+/* Fila de color: <button> de 300×17 en (444, 458). Barra de 40×8 en (444, 463); texto desde x = 494. */
+.selector-color-disparador {
+  position: absolute;
+  left: 444px;
+  top: 458px;
+  width: 300px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+}
+.selector-color-barra {
+  flex: none;
+  width: 40px;
+  height: 8px;
+  border-radius: 4px;
+}
+.selector-color-texto {
+  font-family: var(--fuente-texto);
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--tinta);
+  white-space: pre;
+}
+.selector-color-disparador:hover .selector-color-cambiar {
+  text-decoration: underline;
+}
+/* Desplegable: caja de 296×111 en (436, 484), con un pico de 14×8 hacia el disparador (x ≈ 463). */
+.selector-color-panel {
+  position: absolute;
+  left: 436px;
+  top: 484px;
+  width: 296px;
+  height: 111px;
+  box-sizing: border-box;
+  padding: 12px 16px 16px;
+  background: var(--papel);
+  border: 1px solid var(--laton-base);
+  border-radius: 6px;
+  box-shadow: 2px 8px 18px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+.selector-color-pico {
+  position: absolute;
+  left: 19px; /* 436 + 1 de borde + 19 + 7 = 463 */
+  top: -8px;
+  display: block;
+  overflow: visible;
+}
+.selector-color-titulo {
+  margin: 0 0 10px;
+  font-family: var(--fuente-texto);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.selector-color-opciones {
+  display: flex;
+  gap: 18px;
+}
+.selector-color-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+}
+.muestra-cordon {
+  display: block;
+}
+.selector-color-nombre {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--tinta-suave);
+}
+.selector-color-opcion[data-marcado] .selector-color-nombre {
+  font-weight: 500;
+  color: var(--tinta);
 }

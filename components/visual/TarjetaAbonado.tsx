@@ -1,22 +1,30 @@
-import type { FormEvent } from "react";
-
+import Image from "next/image";
+import type { FormEvent, ReactNode } from "react";
+import useEscala from "../useEscala";
 interface Props {
   valor: string;
   onChange: (valor: string) => void;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
-  /** Color CSS del cable asignado (muestra) y su nombre ("granate"). */
-  colorCable: string;
-  nombreColor?: string;
+  /** Fila de color (disparador y desplegable), colocada en (444, 458). */
+  selectorColor: ReactNode;
   maxLength?: number;
 }
-
-/** Tarjeta de papel sobre marco de cuero. Aspecto del formulario; la lógica está en components/TarjetaAbonado. */
-export default function TarjetaAbonado({ valor, onChange, onSubmit, colorCable, nombreColor = "granate", maxLength = 30 }: Props) {
+/**
+ * Pantalla 1: escenario fijo de 1280×800 escalado a la ventana. Todo el decorado (marco, placa,
+ * tarjeta, rótulos y línea del campo) está en fondos/tarjeta.png; encima van solo el campo, la
+ * fila de color y el botón, en coordenadas del escenario. La lógica está en components/TarjetaAbonado.
+ */
+export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColor, maxLength = 30 }: Props) {
+  const escala = useEscala(1280, 800);
   return (
-    <div className="tarjeta-marco">
-      <form className="tarjeta-papel" onSubmit={onSubmit}>
-        <h1 className="tarjeta-titulo">Tarjeta de abonado</h1>
-        <label className="tarjeta-etiqueta" htmlFor="nombre-abonado">
+    <div
+      className="tarjeta-escenario"
+      style={{ transform: `translate(-50%, -50%) scale(${escala ?? 1})`, opacity: escala === null ? 0 : 1 }}
+    >
+      <Image className="tarjeta-fondo" src="/figma/fondos/tarjeta.png" width={1280} height={800} alt="" priority unoptimized draggable={false} />
+      <form onSubmit={onSubmit}>
+        <h1 className="solo-lectores">Tarjeta de abonado</h1>
+        <label htmlFor="nombre-abonado" className="solo-lectores">
           Nombre del abonado
         </label>
         <input
@@ -28,14 +36,10 @@ export default function TarjetaAbonado({ valor, onChange, onSubmit, colorCable, 
           autoFocus
           autoComplete="off"
         />
-        <p className="tarjeta-cable">
-          <span className="tarjeta-muestra" style={{ background: colorCable }} aria-hidden="true" />
-          Tu cable será {nombreColor}
-        </p>
-        <button type="submit" className="tarjeta-boton">
-          Recibir mi cable
-        </button>
-        <p className="tarjeta-pie">Sin registro: tu nombre solo dura esta sesión.</p>
+        <Image className="tarjeta-boton-imagen" src="/figma/boton/recibir-cable.png" width={416} height={72} alt="" unoptimized draggable={false} />
+        <button type="submit" className="tarjeta-boton" aria-label="Recibir mi cable" />
+        {/* Después del botón: el desplegable se abre encima de él. */}
+        {selectorColor}
       </form>
     </div>
   );

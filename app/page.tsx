@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { LINEAS } from "@/config/lineas";
+import { COLORES_CABLE, LINEAS } from "@/config/lineas";
 import ProveedorSonido, { useSonido } from "@/components/ProveedorSonido";
 import Tablero from "@/components/Tablero";
 import TarjetaAbonado from "@/components/TarjetaAbonado";
@@ -17,11 +17,11 @@ function nuevaIdentity(): string {
 }
 
 /** Escena con el Tablero. Los eventos de voz los conectará voz-y-presencia; aquí solo el sonido. */
-function Escena({ nombre, estado, abonadoId }: { nombre: string; estado: EstadoTablero; abonadoId: string }) {
+function Escena({ nombre, estado, abonadoId, colorCable }: { nombre: string; estado: EstadoTablero; abonadoId: string; colorCable: string }) {
   const { reproducir } = useSonido();
   return (
     <main className="escena">
-      <Tablero nombre={nombre} estado={estado} abonadoId={abonadoId} eventos={{ onSonido: reproducir }} />
+      <Tablero nombre={nombre} estado={estado} abonadoId={abonadoId} colorCable={colorCable} eventos={{ onSonido: reproducir }} />
     </main>
   );
 }
@@ -31,14 +31,22 @@ export default function Page() {
   // TODO(voz-y-presencia): sustituir por el EstadoTablero que llega de la sala "centralita".
   const [estado] = useState<EstadoTablero>(estadoVacio);
   const [abonadoId] = useState(nuevaIdentity);
+  // Color asignado por defecto; la tarjeta lo usa como valor inicial y devuelve el elegido.
+  const [colorCable, setColorCable] = useState<string>(COLORES_CABLE[0]);
 
   return (
     <ProveedorSonido estado={estado} miIdentity={abonadoId}>
       {nombre ? (
-        <Escena nombre={nombre} estado={estado} abonadoId={abonadoId} />
+        <Escena nombre={nombre} estado={estado} abonadoId={abonadoId} colorCable={colorCable} />
       ) : (
         <main className="escena-tarjeta">
-          <TarjetaAbonado alConfirmar={setNombre} />
+          <TarjetaAbonado
+            colorInicial={colorCable}
+            alConfirmar={(n, c) => {
+              setColorCable(c);
+              setNombre(n);
+            }}
+          />
         </main>
       )}
     </ProveedorSonido>

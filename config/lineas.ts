@@ -9,4 +9,6 @@ export const LINEAS: Linea[] = [
   { id: "L06", nombre: "Turno de noche", sala: "party-6", color: "#8c2f39", fila: 1, columna: 2, capacidad: 8 },
 ];
 
-export const COLORES_CABLE = ["#7a2230", "#2f5233", "#1f3a5f", "#c9a227"]; // granate, verde botella, azul marino, mostaza
+export const COLORES_CABLE = ["#7a2230", "#2f5d3a", "#1f3a5f", "#c9a227"]; // granate, verde botella, azul marino, mostaza
+/** Nombre de cada color de `COLORES_CABLE`, en el mismo orden, tal como se escribe en la interfaz. */
+export const NOMBRES_COLOR_CABLE = ["granate", "verde botella", "azul marino", "mostaza"] as const;

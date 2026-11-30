@@ -23,11 +23,11 @@ body {
   user-select: none;
 }
 
-/* La tarjeta de abonado puede ser más alta que una ventana pequeña: ahí sí se desplaza. */
+/* La pantalla 1 es un escenario de 1280×800 escalado: no se desplaza. */
 .escena-tarjeta {
   position: fixed;
   inset: 0;
-  overflow: auto;
+  overflow: hidden;
   background: var(--fondo-escena);
 }
 
@@ -47,4 +47,111 @@ body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+/* Repisa: textos de la tarjeta mini (columna desde (158, 685), separación 4 px). */
+.mini-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.mini-tarjeta-etiqueta {
+  font-family: var(--fuente-texto);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.mini-tarjeta-nombre {
+  max-width: 202px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fuente-tarjeta);
+  font-size: 20px;
+  color: var(--tinta);
+}
+.mini-tarjeta-cable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  color: var(--tinta-suave);
+}
+.mini-tarjeta-muestra {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+}
+/* Repisa: indicación central (centrada en x = 640, columna desde y = 679, separación 6 px). */
+.indicacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.indicacion-titulo {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 19px;
+  color: var(--papel);
+}
+.indicacion-ayuda {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  color: var(--texto-suave);
+  opacity: 0.8;
+}
+.indicacion-personas {
+  display: flex;
+  gap: 14px;
+  font-family: var(--fuente-texto);
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.indicacion-persona {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.indicacion-punto {
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid var(--texto-suave);
+}
+.indicacion-persona[data-hablando] {
+  font-weight: 500;
+  color: var(--papel);
+}
+.indicacion-persona[data-hablando] .indicacion-punto {
+  background: var(--luz-ambar);
+  border-color: var(--luz-ambar);
+}
+/* Cabecera: contadores junto al reloj (alineados a la derecha en x = 1074). */
+.contador-parties {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 17px;
+  fill: var(--papel);
+}
+.contador-abonados {
+  font-family: var(--fuente-texto);
+  font-size: 12px;
+  fill: var(--texto-suave);
+}
+/* Ocupación bajo cada placa; en ámbar si alguien habla en la línea. */
+.ocupacion {
+  font-family: var(--fuente-texto);
+  font-size: 12px;
+  fill: var(--texto-suave);
+}
+.ocupacion[data-hablando] {
+  fill: var(--luz-ambar);
 }
