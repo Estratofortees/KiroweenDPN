@@ -22,6 +22,7 @@ const FORZAR_REDUCIDO = `
 [data-reducir-movimiento=true] .lampara-halo { animation: none; opacity: 0.8; }
 [data-reducir-movimiento=true] .piloto-luz { transition: none; }
 [data-reducir-movimiento=true] .clavija-rebote { animation: none; }
+[data-reducir-movimiento=true] .macho-clic { animation: none; }
 `;
 
 const ESTILO_BOTON = {

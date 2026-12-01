@@ -40,6 +40,19 @@
   animation: clavija-rebote var(--duracion-rebote) ease-out 1;
 }
 
+/* Clavija macho: «clic» al encajar en la repisa tras volver con el muelle */
+@keyframes macho-clic {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(1.5px);
+  }
+}
+.macho-clic {
+  animation: macho-clic var(--duracion-clic) ease-out 1;
+}
 /* Cable enchufado y en reposo: balanceo suave. Solo transform sobre el grupo SVG, no toca los puntos de la cuerda */
 @keyframes cable-balanceo {
   0%,
@@ -74,7 +87,8 @@
   .piloto-luz {
     transition: none;
   }
-  .clavija-rebote {
+  .clavija-rebote,
+  .macho-clic {
     animation: none;
   }
   .cable-balanceo,

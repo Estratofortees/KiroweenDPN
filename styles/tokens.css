@@ -105,6 +105,7 @@
   /* Movimiento (valores iniciales, a ajustar a ojo) */
   --duracion-parpadeo: 1.2s;
   --duracion-rebote: 280ms;
+  --duracion-clic: 140ms; /* clavija macho al encajar en la repisa */
   --duracion-balanceo: 5s;
   --amplitud-balanceo: 1.5px;
   --duracion-piloto: 300ms;

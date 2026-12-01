@@ -53,6 +53,58 @@ test("arrastrar el cable a una clavija la enchufa y soltarlo lejos lo desenchufa
   await expect(page.locator("[aria-live=polite]")).toHaveText("Cable en la repisa");
 });
 
+/** Posición (en el lienzo) de la imagen de tu clavija macho vista de lado. */
+async function posicionMacho(page: Page) {
+  return page.locator('[data-vista="lateral"] image').evaluate((el) => ({
+    x: Number(el.getAttribute("x")),
+    y: Number(el.getAttribute("y")),
+  }));
+}
+
+test("soltado lejos, la clavija vuelve con muelle y se puede coger al vuelo", async ({ page }) => {
+  await entrar(page);
+  const reposo = await posicionMacho(page);
+  // Soltar en vacío: no salta a la repisa, la recorre durante ~0,5 s y acaba en su sitio.
+  await arrastrar(page, AGARRE_REPOSO, { x: 470, y: 300 });
+  await page.waitForTimeout(80);
+  const enVuelo = await posicionMacho(page);
+  expect(Math.hypot(enVuelo.x - reposo.x, enVuelo.y - reposo.y)).toBeGreaterThan(20);
+  await page.waitForTimeout(800);
+  expect(await posicionMacho(page)).toEqual(reposo);
+  await expect(page.getByText("Tu cable · arrástralo a una clavija")).toBeVisible();
+
+  // Cogerla mientras vuelve: el arrastre sigue desde donde estaba, sin saltos. Se lee la posición
+  // y se pulsa en el mismo fotograma (desde la página): con el ratón de Playwright la clavija ya se
+  // habría movido entre leer y pulsar.
+  await arrastrar(page, AGARRE_REPOSO, { x: 470, y: 300 });
+  await page.waitForTimeout(120);
+  const r = await page.evaluate(async () => {
+    const siguiente = () => new Promise((ok) => requestAnimationFrame(() => ok(null)));
+    const img = () => document.querySelector('[data-vista="lateral"] image')!;
+    const pos = () => ({ x: Number(img().getAttribute("x")), y: Number(img().getAttribute("y")) });
+    const agarre = document.querySelector("[data-extremo]")!;
+    const caja = agarre.getBoundingClientRect();
+    const xy = { clientX: caja.x + caja.width / 2, clientY: caja.y + caja.height / 2 };
+    const antes = pos();
+    const opciones = { bubbles: true, pointerId: 1, pointerType: "mouse", isPrimary: true, buttons: 1, ...xy };
+    agarre.dispatchEvent(new PointerEvent("pointerdown", opciones));
+    await siguiente();
+    await siguiente();
+    const alCoger = pos();
+    for (let i = 0; i < 15; i++) await siguiente();
+    return { antes, alCoger, quieta: pos() };
+  });
+  expect(Math.hypot(r.alCoger.x - r.antes.x, r.alCoger.y - r.antes.y)).toBeLessThan(1);
+  expect(Math.hypot(r.quieta.x - r.alCoger.x, r.quieta.y - r.alCoger.y)).toBeLessThan(1);
+  await page.locator("svg.tablero").dispatchEvent("pointerup", { pointerId: 1 });
+  await expect(page.locator('[data-vista="lateral"]')).toHaveCount(1);
+  // Al soltarla vuelve a la repisa y se puede enchufar con normalidad.
+  await page.waitForTimeout(800);
+  expect(await posicionMacho(page)).toEqual(reposo);
+  await arrastrar(page, AGARRE_REPOSO, CLAVIJA_L01);
+  await expect(page.locator('[data-linea="L01"] [data-variante="enchufada"]')).toHaveCount(1);
+});
+
 test("con teclado: Tab recorre, Enter enchufa, Escape desenchufa y el foco es de latón", async ({ page }) => {
   await entrar(page);
   const clavijas = page.locator(".clavija");

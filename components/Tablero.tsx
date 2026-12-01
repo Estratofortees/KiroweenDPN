@@ -6,12 +6,14 @@ import {
   ANCHO_TABLERO,
   centroClavija,
   crearCuerda,
+  OPCIONES_POR_DEFECTO,
   pasoCuerda,
   PASO_CUERDA_MS,
   punteroAEscenario,
   type Cuerda,
 } from "@/lib/cuerda";
 import { lamparaDeLinea, pilotosDeLinea } from "@/lib/estado";
+import { avanzarVuelta, crearVuelta, holguraExtra, type Vuelta } from "@/lib/muelle";
 import { manejarSuelta } from "@/lib/suelta";
 import type { EstadoTablero, EventosTablero, LineaId, Punto } from "@/lib/tipos";
 import Cable, { tonoDeColor } from "./Cable";
@@ -19,6 +21,7 @@ import type { ColorCable } from "./visual/CableTrenzado";
 import Clavija from "./Clavija";
 import InterruptorAmbiente from "./InterruptorAmbiente";
 import Reloj from "./Reloj";
+import useReducedMotion from "./useReducedMotion";
 import ClavijaMacho, { MACHO } from "./visual/ClavijaMacho";
 import Contadores from "./visual/Contadores";
 import Repisa, { LabioPasacables, type PersonaLinea } from "./visual/Repisa";
@@ -56,15 +59,18 @@ const NUMERO_ABONADO = "07";
 /** En `clavija/enchufada.png` el muelle acaba 26 px por debajo del centro: el cable sale de ahí. */
 const MUELLE_ENCHUFADA_PX = 26;
 const QUIETO_PX = 0.02; // por debajo de este movimiento por fotograma no se vuelve a pintar el cable
+/** Fotograma más largo que se simula de una vez (pestaña en segundo plano, tirones). */
+const FOTOGRAMA_MAX_MS = 100;
 
 /**
  * Cómo se ve tu clavija macho:
  * - repisa: de pie en el pasacables (vista lateral).
  * - lateral: arrastrando un cable que estaba en la repisa; cuelga de la mano por la punta.
  * - frontal: arrastrando un cable que estaba enchufado; se ve el casquillo de frente.
+ * - volviendo: soltado lejos o desenchufado; el muelle la recoge hasta la repisa (vista lateral).
  * - enchufado: no se dibuja (ya está en clavija/enchufada.png).
  */
-type ModoMacho = "repisa" | "lateral" | "frontal" | "enchufado";
+type ModoMacho = "repisa" | "lateral" | "frontal" | "volviendo" | "enchufado";
 
 /** Punto donde empalma el cable según el modo. `p` es el puntero (arrastrando) o el centro de la clavija (enchufado). */
 function finDelCable(p: Punto, modo: ModoMacho): Punto {
@@ -72,6 +78,7 @@ function finDelCable(p: Punto, modo: ModoMacho): Punto {
     case "repisa":
       return FIN_CABLE_REPOSO;
     case "lateral":
+    case "volviendo":
       return { x: p.x, y: p.y + PUNTA_A_MUELLE_PX };
     case "frontal":
       return p;
@@ -109,7 +116,8 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   const [arrastrando, setArrastrando] = useState(false);
   /** El arrastre en curso empezó con el cable enchufado (vista frontal). */
   const [desdeLinea, setDesdeLinea] = useState(false);
-  const arrastre = useRef<{ id: number; origen: LineaId | null } | null>(null);
+  /** `desfase`: punta − puntero. Solo no es cero si se coge la clavija mientras vuelve. */
+  const arrastre = useRef<{ id: number; origen: LineaId | null; desfase: Punto } | null>(null);
   const objetivo = useRef<Punto>(reposo(lineaActual));
   const cuerda = useRef<Cuerda>(crearCuerda(REPISA, objetivo.current));
   const [puntos, setPuntos] = useState<Punto[]>(() => cuerda.current.puntos.map((p) => ({ ...p })));
@@ -117,9 +125,59 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   // El bucle de animación lee el modo de esta ref; se actualiza en cada render.
   const modoRef = useRef<ModoMacho>("repisa");
 
+  // Vuelta a la repisa con muelle (lib/muelle.ts). `vuelta` la avanza el bucle de animación.
+  const reducido = useReducedMotion();
+  const reducidoRef = useRef(reducido);
+  reducidoRef.current = reducido;
+  const vuelta = useRef<Vuelta | null>(null);
+  /** Al encajar en la repisa suena «desenchufar» (salvo tras un rechazo, que ya sonó). */
+  const sonidoAlLlegar = useRef(false);
+  const [volviendo, setVolviendo] = useState(false);
+  /** Cambia en cada encaje en la repisa para relanzar el «clic» visual. */
+  const [clic, setClic] = useState(0);
+  const evRef = useRef(ev);
+  evRef.current = ev;
+
+  /** Empieza la vuelta desde donde está ahora el final del cable, para que nada salte. */
+  function iniciarVuelta(finCable: Punto, conSonido: boolean) {
+    const punta = { x: finCable.x, y: finCable.y - PUNTA_A_MUELLE_PX };
+    if (Math.hypot(punta.x - PUNTA_REPOSO.x, punta.y - PUNTA_REPOSO.y) < 2) {
+      // Ya está en la repisa (p. ej. Enter en una línea llena): nada que recoger.
+      cancelarVuelta();
+      objetivo.current = REPISA;
+      setExtremo(REPISA);
+      return;
+    }
+    vuelta.current = crearVuelta(punta, PUNTA_REPOSO, reducidoRef.current);
+    sonidoAlLlegar.current = conSonido;
+    objetivo.current = punta;
+    setExtremo(punta);
+    setVolviendo(true);
+  }
+
+  function cancelarVuelta() {
+    if (!vuelta.current) return;
+    vuelta.current = null;
+    setVolviendo(false);
+  }
+
   // Fuera del arrastre, el extremo va a la clavija de lineaActual o a la repisa.
+  const lineaPrevia = useRef(lineaActual);
   useEffect(() => {
+    const previa = lineaPrevia.current;
+    lineaPrevia.current = lineaActual;
     if (arrastre.current) return;
+    if (lineaActual === null) {
+      if (vuelta.current) return; // ya vuelve (soltado lejos o Escape)
+      // Desconexión que no viene de un gesto propio: el cable estaba enchufado y vuelve con el muelle.
+      const centro = previa ? centros.get(previa) : undefined;
+      if (centro && Math.hypot(objetivo.current.x - centro.x, objetivo.current.y - centro.y) < 1) {
+        iniciarVuelta(finDelCable(centro, "enchufado"), true);
+        return;
+      }
+    } else {
+      cancelarVuelta();
+    }
     objetivo.current = reposo(lineaActual);
     setExtremo(objetivo.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,11 +190,31 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     let acumulado = 0;
     const tick = (ahoraMs: number) => {
       if (ultimo === null) ultimo = ahoraMs;
-      acumulado += Math.min(ahoraMs - ultimo, 100);
+      const dt = Math.min(ahoraMs - ultimo, FOTOGRAMA_MAX_MS);
+      acumulado += dt;
       ultimo = ahoraMs;
+      // Muelle: avanza con el tiempo real del fotograma, no con el número de fotogramas.
+      let holgura = OPCIONES_POR_DEFECTO.holgura;
+      const v = vuelta.current;
+      if (v) {
+        const llego = avanzarVuelta(v, dt);
+        holgura += holguraExtra(v.vel); // algo más de comba mientras se recoge
+        if (llego) {
+          vuelta.current = null;
+          objetivo.current = REPISA;
+          setVolviendo(false);
+          setClic((c) => c + 1);
+          if (sonidoAlLlegar.current) evRef.current.onSonido("desenchufar");
+        } else {
+          objetivo.current = { ...v.pos };
+        }
+        setExtremo(objetivo.current);
+      }
+      const opciones = holgura === OPCIONES_POR_DEFECTO.holgura ? OPCIONES_POR_DEFECTO : { ...OPCIONES_POR_DEFECTO, holgura };
+      const modoAhora: ModoMacho = vuelta.current ? "volviendo" : v ? "repisa" : modoRef.current;
       const antes = cuerda.current.puntos.map((p) => ({ ...p }));
       while (acumulado >= PASO_CUERDA_MS) {
-        pasoCuerda(cuerda.current, REPISA, finDelCable(objetivo.current, modoRef.current));
+        pasoCuerda(cuerda.current, REPISA, finDelCable(objetivo.current, modoAhora), opciones);
         acumulado -= PASO_CUERDA_MS;
       }
       const ahora = cuerda.current.puntos;
@@ -148,7 +226,8 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     return () => cancelAnimationFrame(raf);
   }, []);
   /** Aplica la decisión de `manejarSuelta` para un extremo soltado en `punto`. */
-  function soltarEn(punto: Punto, origen: LineaId | null) {
+  function soltarEn(punto: Punto, origen: LineaId | null, finCable: Punto) {
+    cancelarVuelta();
     const r = manejarSuelta(punto, origen, estado, LINEAS);
     switch (r.tipo) {
       case "enchufar":
@@ -165,15 +244,17 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
         objetivo.current = reposo(origen);
         break;
       case "desenchufar":
-        if (origen) {
-          ev.onDesenchufar(origen);
-          ev.onSonido("desenchufar");
-        }
+        // Se sale de la línea al momento; el sonido llega al encajar en la repisa.
+        if (origen) ev.onDesenchufar(origen);
         setOptimista({ linea: null });
-        objetivo.current = REPISA;
-        break;
+        iniciarVuelta(finCable, true);
+        return;
       case "rechazado":
         ev.onSonido("rebote");
+        if (origen === null) {
+          iniciarVuelta(finCable, false);
+          return;
+        }
         objetivo.current = reposo(origen);
         break;
     }
@@ -192,17 +273,24 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     e.preventDefault();
     const svg = e.currentTarget.ownerSVGElement;
     svg?.setPointerCapture?.(e.pointerId);
-    arrastre.current = { id: e.pointerId, origen: lineaActual };
+    const puntero = aTablero(e);
+    // Cogida al vuelo: se corta el muelle y la punta sigue al puntero desde donde estaba, sin saltar.
+    const alVuelo = vuelta.current !== null;
+    const desfase = alVuelo ? { x: objetivo.current.x - puntero.x, y: objetivo.current.y - puntero.y } : { x: 0, y: 0 };
+    cancelarVuelta();
+    arrastre.current = { id: e.pointerId, origen: lineaActual, desfase };
     // La detección de encaje usa el puntero; en la vista lateral el puntero es la punta.
-    objetivo.current = aTablero(e);
+    objetivo.current = { x: puntero.x + desfase.x, y: puntero.y + desfase.y };
     setExtremo(objetivo.current);
     setDesdeLinea(lineaActual !== null);
     setArrastrando(true);
   }
 
   function mover(e: EventoPuntero<SVGSVGElement>) {
-    if (!arrastre.current || e.pointerId !== arrastre.current.id) return;
-    objetivo.current = aTablero(e);
+    const a = arrastre.current;
+    if (!a || e.pointerId !== a.id) return;
+    const p = aTablero(e);
+    objetivo.current = { x: p.x + a.desfase.x, y: p.y + a.desfase.y };
     setExtremo(objetivo.current);
   }
 
@@ -211,29 +299,38 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     const a = arrastre.current;
     if (!a || e.pointerId !== a.id) return;
     // pointerup trae su propia posición: se convierte con las medidas de ahora.
-    if (e.type === "pointerup") objetivo.current = aTablero(e);
+    if (e.type === "pointerup") {
+      const p = aTablero(e);
+      objetivo.current = { x: p.x + a.desfase.x, y: p.y + a.desfase.y };
+    }
     arrastre.current = null;
     setArrastrando(false);
-    soltarEn(objetivo.current, a.origen);
+    soltarEn(objetivo.current, a.origen, finDelCable(objetivo.current, modoRef.current));
   }
 
   function activar(id: LineaId) {
     if (arrastre.current) return;
     const centro = centros.get(id);
-    if (centro) soltarEn(centro, lineaActual);
+    if (centro) soltarEn(centro, lineaActual, finDelCable(objetivo.current, modoRef.current));
   }
 
   function desenchufarConTeclado() {
     if (arrastre.current || !lineaActual) return;
     ev.onDesenchufar(lineaActual);
-    ev.onSonido("desenchufar");
     setOptimista({ linea: null });
-    objetivo.current = REPISA;
-    setExtremo(REPISA);
+    iniciarVuelta(finDelCable(objetivo.current, "enchufado"), true);
   }
 
-  const enRepisa = !arrastrando && lineaActual === null;
-  const modo: ModoMacho = arrastrando ? (desdeLinea ? "frontal" : "lateral") : lineaActual ? "enchufado" : "repisa";
+  const enRepisa = !arrastrando && !volviendo && lineaActual === null;
+  const modo: ModoMacho = arrastrando
+    ? desdeLinea
+      ? "frontal"
+      : "lateral"
+    : volviendo
+      ? "volviendo"
+      : lineaActual
+        ? "enchufado"
+        : "repisa";
   modoRef.current = modo;
   const ocupaciones = Object.values(estado.lineas).map((l) => l.abonados.length);
   const partiesActivas = ocupaciones.filter((n) => n > 0).length;
@@ -295,8 +392,13 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
             El cordón pasa por encima de placas, lámparas y clavijas. Solo el propio, sin eventos. */}
         <Cable puntos={puntos} color={colorCable} />
         <LabioPasacables />
-        {modo === "repisa" && <ClavijaMacho vista="lateral" x={PUNTA_REPOSO.x} y={PUNTA_REPOSO.y} halo />}
-        {modo === "lateral" && <ClavijaMacho vista="lateral" x={extremo.x} y={extremo.y} />}
+        {modo === "repisa" && (
+          // La key relanza el «clic» (baja 1,5 px y vuelve) cada vez que encaja tras una vuelta.
+          <g key={clic} className={clic > 0 ? "macho-clic" : undefined}>
+            <ClavijaMacho vista="lateral" x={PUNTA_REPOSO.x} y={PUNTA_REPOSO.y} halo />
+          </g>
+        )}
+        {(modo === "lateral" || modo === "volviendo") && <ClavijaMacho vista="lateral" x={extremo.x} y={extremo.y} />}
         {modo === "frontal" && <ClavijaMacho vista="frontal" x={extremo.x} y={extremo.y} arrastrando />}
         <circle
           cx={enRepisa ? AGARRE_REPOSO.x : extremo.x}
