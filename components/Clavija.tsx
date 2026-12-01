@@ -1,6 +1,7 @@
 "use client";
 import type { KeyboardEvent } from "react";
 import type { Linea, LineaId, Punto } from "@/lib/tipos";
+import { tonoDeColor } from "./Cable";
 import Lampara, { type EstadoLampara } from "./Lampara";
 import useFocoVisible from "./useFocoVisible";
 import ClavijaVisual from "./visual/Clavija";
@@ -12,8 +13,11 @@ interface Props {
   linea: Linea;
   centro: Punto;
   ocupacion: number;
-  pilotos?: number; // min(ocupacion, 4); si se omite se deriva de ocupacion
+  /** Color del cable de cada abonado de los pilotos encendidos (coloresDePilotos). `null` = sin color. */
+  coloresPilotos?: (string | null)[];
   lampara: EstadoLampara;
+  /** Parpadeo de «comunica» tras un enchufe fallido en esta línea. */
+  comunica?: boolean;
   /** El cable propio está enchufado aquí. */
   enchufada?: boolean;
   alActivar: (lineaId: LineaId) => void; // Enter, Espacio o doble clic: enchufar el cable propio
@@ -31,8 +35,19 @@ export function etiquetaClavija(nombre: string, ocupacion: number): string {
  * Puesto de una línea: ocupación, lámpara, pilotos y toma con número. La placa con el nombre la dibuja la
  * Rejilla por encima del cable. El anillo de foco es de latón claro y sustituye al contorno del navegador.
  */
-export default function Clavija({ linea, centro, ocupacion, pilotos, lampara, enchufada = false, alActivar, alEscape }: Props) {
-  const nPilotos = Math.max(0, Math.min(pilotos ?? ocupacion, MAX_PILOTOS));
+export default function Clavija({
+  linea,
+  centro,
+  ocupacion,
+  coloresPilotos,
+  lampara,
+  comunica = false,
+  enchufada = false,
+  alActivar,
+  alEscape,
+}: Props) {
+  const colores = coloresPilotos ?? Array.from({ length: Math.min(ocupacion, MAX_PILOTOS) }, () => null);
+  const tonos = colores.slice(0, MAX_PILOTOS).map((c) => (c ? tonoDeColor(c) : null));
   const { foco, alFoco, alPerderFoco } = useFocoVisible();
 
   function alTeclear(e: KeyboardEvent<SVGGElement>) {
@@ -58,8 +73,8 @@ export default function Clavija({ linea, centro, ocupacion, pilotos, lampara, en
       data-linea={linea.id}
     >
       <Ocupacion centro={centro} ocupacion={ocupacion} hablando={lampara === "hablando"} />
-      <Lampara estado={lampara} x={centro.x} y={centro.y + PUESTO.lampara} />
-      <PilotoAbonado cantidad={nPilotos} maximo={MAX_PILOTOS} x={centro.x} y={centro.y + PUESTO.pilotos} />
+      <Lampara estado={lampara} comunica={comunica} x={centro.x} y={centro.y + PUESTO.lampara} />
+      <PilotoAbonado tonos={tonos} maximo={MAX_PILOTOS} x={centro.x} y={centro.y + PUESTO.pilotos} />
       <ClavijaVisual
         variante={enchufada ? "enchufada" : foco ? "foco" : "normal"}
         foco={foco}

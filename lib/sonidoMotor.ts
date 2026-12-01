@@ -61,13 +61,20 @@ function contextoDelNavegador(): ContextoLike | null {
   }
 }
 
+/**
+ * Busca primero el sonido definitivo (`.mp3`, de Freesound) y, si no está, el provisional
+ * generado por `scripts/generar-sonidos.cjs` (`.wav`).
+ */
 async function cargarDePublic(nombre: NombreArchivo): Promise<ArrayBuffer | null> {
-  try {
-    const r = await fetch(`/sonidos/${nombre}.mp3`);
-    return r.ok ? await r.arrayBuffer() : null;
-  } catch {
-    return null;
+  for (const ext of ["mp3", "wav"]) {
+    try {
+      const r = await fetch(`/sonidos/${nombre}.${ext}`);
+      if (r.ok) return await r.arrayBuffer();
+    } catch {
+      /* se prueba el siguiente formato */
+    }
   }
+  return null;
 }
 
 const DEPENDENCIAS_POR_DEFECTO: DependenciasMotor = {

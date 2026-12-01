@@ -14,7 +14,7 @@ export interface Linea {
   color: string;
   fila: number;
   columna: number;
-  capacidad: number; // por defecto 8
+  capacidad: number; // 4 abonados por party
 }
 
 export interface Abonado {
@@ -43,8 +43,21 @@ export interface EstadoTablero {
   lineas: Record<LineaId, { abonados: Abonado[]; alguienHabla: boolean }>;
 }
 
+/**
+ * Resultado de intentar entrar en la party de una línea.
+ * - ok: true  → el abonado está dentro con el micrófono abierto.
+ * - ok: false → no ha entrado. El tablero devuelve el cable a la repisa, suena "rebote"
+ *   y la lámpara de la línea parpadea «comunica».
+ *   - "llena":     la party ya tiene `capacidad` abonados (409 de /api/token o LiveKit la rechaza).
+ *   - "microfono": el navegador no da micrófono (permiso denegado, no hay o está ocupado).
+ *   - "conexion":  fallo de red, de /api/token (400/5xx) o de LiveKit al conectar.
+ */
+export type ResultadoEnchufe = { ok: true } | { ok: false; motivo: "llena" | "microfono" | "conexion" };
+export type MotivoEnchufe = Extract<ResultadoEnchufe, { ok: false }>["motivo"];
+
 export interface EventosTablero {
-  onEnchufar(lineaId: LineaId): void;
+  /** Pide entrar en la línea. La promesa se resuelve (no se rechaza) cuando se sabe si se ha entrado. */
+  onEnchufar(lineaId: LineaId): Promise<ResultadoEnchufe>;
   onDesenchufar(lineaId: LineaId): void;
   onSonido(tipo: "enchufar" | "desenchufar" | "rebote"): void;
 }

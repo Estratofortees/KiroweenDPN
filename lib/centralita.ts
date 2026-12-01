@@ -1,11 +1,11 @@
-﻿import type { Abonado, EstadoTablero, LineaId, MensajeCentralita } from "./tipos";
+import type { Abonado, EstadoTablero, LineaId, MensajeCentralita } from "./tipos";
 
 // Lógica pura de la sala "centralita": codificar mensajes y aplicar eventos al estado.
 
 const codificador = new TextEncoder();
 const decodificador = new TextDecoder();
 
-export function codificarMensaje(m: MensajeCentralita): Uint8Array {
+export function codificarMensaje(m: MensajeCentralita): Uint8Array<ArrayBuffer> {
   return codificador.encode(JSON.stringify(m));
 }
 

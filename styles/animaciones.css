@@ -79,6 +79,19 @@
   animation: cable-balanceo-sombra var(--duracion-balanceo) ease-in-out infinite;
 }
 
+/* «Comunica»: la lámpara da 3 destellos cortos cuando un enchufe falla (lib/resultadoEnchufe.ts). */
+@keyframes lampara-comunica {
+  0% { opacity: 1; }
+  16.66% { opacity: 0; }
+  33.33% { opacity: 1; }
+  50% { opacity: 0; }
+  66.66% { opacity: 1; }
+  83.33% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.lampara-comunica {
+  animation: lampara-comunica var(--duracion-comunica) steps(1, end) 1 both;
+}
 @media (prefers-reduced-motion: reduce) {
   .lampara-halo {
     animation: none;
@@ -94,5 +107,9 @@
   .cable-balanceo,
   .cable-balanceo-sombra {
     animation: none;
+  }
+  .lampara-comunica {
+    animation: none; /* encendida fija durante el aviso */
+    opacity: 1;
   }
 }

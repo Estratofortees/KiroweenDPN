@@ -90,7 +90,9 @@ Dentro de cada puesto, que mide 156 de ancho:
 | Muestra de color | barra de 40×8 con radio 4 en `(444, 463)` y el texto «Tu cable será …» en `(494, 458)` |
 | Botón | `<button>` en `(444, 493)`, de 392×48, con la imagen en `(432, 481)`. Al pulsarlo baja 1 px y oscurece un 8 %. Foco visible con un contorno de 2 px en `#D8B46C` |
 
-## 5. Tipografías: con `next/font/google`, nunca con nombres sueltos
+## 5. Tipografías: con `next/font`, nunca con nombres sueltos
+
+- Los archivos están en `public/fuentes/` (Google Fonts, subconjunto latino, fuentes variables) y se cargan con `next/font/local` en `app/layout.tsx`. Con `next/font/google` el build fallaba a veces al descargarlas.
 
 - **Playfair Display**, pesos 600 y 700 y la cursiva 400: placas, títulos y la indicación central.
 - **Special Elite**, 400: nombre del abonado, números de línea y «Nº 07».
