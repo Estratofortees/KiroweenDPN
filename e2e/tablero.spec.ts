@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Sin LiveKit en los tests: la página usa un doble de la voz que enchufa siempre con éxito (app/page.tsx).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__centralitaPrueba = {};
+  });
+});
+
 // Centros de clavija en el lienzo 1280×800 (lib/cuerda.ts) y boca del pasacables.
 const CLAVIJA_L01 = { x: 295, y: 291 };
 const CLAVIJA_L05 = { x: 640, y: 531 };

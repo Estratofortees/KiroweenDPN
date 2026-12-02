@@ -5,7 +5,7 @@ export type ResultadoSuelta =
   | { tipo: "desenchufar" }
   | { tipo: "sin_cambio" }
   | { tipo: "enchufar"; linea: LineaId; centro: Punto }
-  | { tipo: "rechazado"; motivo: "capacidad" };
+  | { tipo: "rechazado"; motivo: "capacidad"; linea: LineaId };
 
 /** Decisión pura al soltar el extremo del cable. */
 export function manejarSuelta(
@@ -21,6 +21,6 @@ export function manejarSuelta(
   const linea = lineas.find((l) => l.id === id);
   if (!linea) return { tipo: "desenchufar" };
   const ocupacion = estado.lineas[id]?.abonados.length ?? 0;
-  if (ocupacion >= linea.capacidad) return { tipo: "rechazado", motivo: "capacidad" };
+  if (ocupacion >= linea.capacidad) return { tipo: "rechazado", motivo: "capacidad", linea: id };
   return { tipo: "enchufar", linea: id, centro: centroClavija(linea) };
 }

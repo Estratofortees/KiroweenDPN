@@ -12,10 +12,17 @@ import {
   punteroAEscenario,
   type Cuerda,
 } from "@/lib/cuerda";
-import { lamparaDeLinea, pilotosDeLinea } from "@/lib/estado";
+import { coloresDePilotos, lamparaDeLinea } from "@/lib/estado";
 import { avanzarVuelta, crearVuelta, holguraExtra, type Vuelta } from "@/lib/muelle";
+import {
+  COMUNICA_MS,
+  ENCHUFE_INICIAL,
+  reducirEnchufe,
+  type AccionEnchufe,
+  type EstadoEnchufe,
+} from "@/lib/resultadoEnchufe";
 import { manejarSuelta } from "@/lib/suelta";
-import type { EstadoTablero, EventosTablero, LineaId, Punto } from "@/lib/tipos";
+import type { EstadoTablero, EventosTablero, LineaId, Punto, ResultadoEnchufe } from "@/lib/tipos";
 import Cable, { tonoDeColor } from "./Cable";
 import type { ColorCable } from "./visual/CableTrenzado";
 import Clavija from "./Clavija";
@@ -29,7 +36,7 @@ import Rejilla from "./visual/Rejilla";
 import { INTERRUPTOR, PASACABLES } from "./visual/geometriaPuesto";
 
 export const NOOP_EVENTOS: EventosTablero = {
-  onEnchufar: () => undefined,
+  onEnchufar: () => Promise.resolve({ ok: true }),
   onDesenchufar: () => undefined,
   onSonido: () => undefined,
 };
@@ -100,11 +107,24 @@ const NOMBRES_COLOR: Record<ColorCable, string> = { granate: "granate", verde: "
 export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable: colorElegido }: TableroProps) {
   const ev: EventosTablero = { ...NOOP_EVENTOS, ...eventos };
 
-  // lineaActual sale de `estado`. Tras una acción propia se adelanta (optimista) hasta que llega un estado nuevo.
+  // Dónde se dibuja el cable propio lo decide lib/resultadoEnchufe.ts: un gesto lo enchufa al momento
+  // (pendiente), el resultado de onEnchufar lo confirma o lo devuelve, y un corte posterior también.
+  // Vive en una ref (el número de intento hace falta al instante) y se refleja en un estado para pintar.
   const lineaEstado = lineaDeAbonado(estado, abonadoId);
-  const [optimista, setOptimista] = useState<{ linea: LineaId | null } | null>(null);
-  useEffect(() => setOptimista(null), [estado]);
-  const lineaActual = optimista ? optimista.linea : lineaEstado;
+  const enchufeRef = useRef<EstadoEnchufe>(ENCHUFE_INICIAL);
+  const [enchufe, setEnchufe] = useState<EstadoEnchufe>(ENCHUFE_INICIAL);
+  const lineaActual = enchufe.linea;
+  /** Línea cuya lámpara parpadea «comunica» ahora mismo. */
+  const [comunica, setComunica] = useState<LineaId | null>(null);
+  const temporizadorComunica = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const montado = useRef(true);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+      if (temporizadorComunica.current) clearTimeout(temporizadorComunica.current);
+    };
+  }, []);
 
   const yo = lineaEstado ? estado.lineas[lineaEstado]?.abonados.find((a) => a.identity === abonadoId) : undefined;
   const colorCable = colorElegido ?? yo?.colorCable ?? COLORES_CABLE[0];
@@ -160,6 +180,59 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     vuelta.current = null;
     setVolviendo(false);
   }
+
+  /** Parpadeo de «comunica» en la lámpara de `linea` durante COMUNICA_MS. */
+  function parpadearComunica(linea: LineaId) {
+    if (temporizadorComunica.current) clearTimeout(temporizadorComunica.current);
+    setComunica(null);
+    // Un fotograma sin la clase para que la animación CSS vuelva a empezar si se repite en la misma línea.
+    requestAnimationFrame(() => {
+      if (!montado.current) return;
+      setComunica(linea);
+      temporizadorComunica.current = setTimeout(() => setComunica(null), COMUNICA_MS);
+    });
+  }
+
+  /** Aplica una acción al reductor del enchufe y ejecuta su efecto. */
+  function despachar(a: AccionEnchufe) {
+    const { estado: nuevo, efecto } = reducirEnchufe(enchufeRef.current, a);
+    const linea = enchufeRef.current.linea;
+    enchufeRef.current = nuevo;
+    setEnchufe(nuevo);
+    if (efecto.tipo !== "comunica") return;
+    if (process.env.NODE_ENV !== "production") console.info(`La línea ${efecto.linea} comunica: ${efecto.motivo}`);
+    // Como el rechazo de suelta.ts: el cable vuelve con el muelle, sin sonido al llegar, y suena «rebote».
+    // Si el usuario está arrastrando, el arrastre sigue: solo suena y parpadea.
+    if (!arrastre.current) {
+      const centro = linea ? centros.get(linea) : undefined;
+      iniciarVuelta(finDelCable(centro ?? objetivo.current, centro ? "enchufado" : modoRef.current), false);
+    }
+    evRef.current.onSonido("rebote");
+    parpadearComunica(efecto.linea);
+  }
+
+  /** Enchufa el cable propio en `linea` y espera el resultado de onEnchufar. */
+  function enchufarEn(linea: LineaId) {
+    despachar({ tipo: "enchufar", linea });
+    const intento = enchufeRef.current.intento;
+    let promesa: Promise<ResultadoEnchufe>;
+    try {
+      promesa = Promise.resolve(evRef.current.onEnchufar(linea));
+    } catch {
+      promesa = Promise.resolve({ ok: false, motivo: "conexion" });
+    }
+    promesa
+      .catch((): ResultadoEnchufe => ({ ok: false, motivo: "conexion" }))
+      .then((resultado) => {
+        if (montado.current) despachar({ tipo: "resultado", intento, linea, resultado });
+      });
+  }
+
+  // Cada estado nuevo le dice al reductor si ya aparezco en mi línea (o si he desaparecido de ella).
+  useEffect(() => {
+    despachar({ tipo: "estado", lineaEnEstado: lineaEstado });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado, lineaEstado]);
 
   // Fuera del arrastre, el extremo va a la clavija de lineaActual o a la repisa.
   const lineaPrevia = useRef(lineaActual);
@@ -235,10 +308,9 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
           ev.onDesenchufar(origen);
           ev.onSonido("desenchufar");
         }
-        ev.onEnchufar(r.linea);
         ev.onSonido("enchufar");
-        setOptimista({ linea: r.linea });
         objetivo.current = r.centro;
+        enchufarEn(r.linea);
         break;
       case "sin_cambio":
         objetivo.current = reposo(origen);
@@ -246,11 +318,13 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
       case "desenchufar":
         // Se sale de la línea al momento; el sonido llega al encajar en la repisa.
         if (origen) ev.onDesenchufar(origen);
-        setOptimista({ linea: null });
+        despachar({ tipo: "desenchufar" });
         iniciarVuelta(finCable, true);
         return;
       case "rechazado":
+        // Línea llena según el estado: mismo aviso de «comunica» que un rechazo del servidor.
         ev.onSonido("rebote");
+        parpadearComunica(r.linea);
         if (origen === null) {
           iniciarVuelta(finCable, false);
           return;
@@ -317,7 +391,7 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   function desenchufarConTeclado() {
     if (arrastre.current || !lineaActual) return;
     ev.onDesenchufar(lineaActual);
-    setOptimista({ linea: null });
+    despachar({ tipo: "desenchufar" });
     iniciarVuelta(finDelCable(objetivo.current, "enchufado"), true);
   }
 
@@ -377,8 +451,9 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
                 linea={linea}
                 centro={centro}
                 ocupacion={est?.abonados.length ?? 0}
-                pilotos={pilotosDeLinea(est)}
+                coloresPilotos={coloresDePilotos(est)}
                 lampara={lamparaDeLinea(est)}
+                comunica={comunica === linea.id}
                 enchufada={!arrastrando && linea.id === lineaActual}
                 alActivar={activar}
                 alEscape={desenchufarConTeclado}
@@ -412,7 +487,13 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
         />
       </svg>
       <p className="solo-lectores" aria-live="polite">
-        {nombreLinea ? `Conectado a ${nombreLinea}` : "Cable en la repisa"}
+        {comunica
+          ? "La línea comunica"
+          : nombreLinea
+            ? enchufe.fase === "pendiente"
+              ? `Conectando con ${nombreLinea}`
+              : `Conectado a ${nombreLinea}`
+            : "Cable en la repisa"}
       </p>
     </>
   );

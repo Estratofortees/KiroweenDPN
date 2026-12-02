@@ -104,6 +104,7 @@
 
   /* Movimiento (valores iniciales, a ajustar a ojo) */
   --duracion-parpadeo: 1.2s;
+  --duracion-comunica: 1.2s; /* parpadeo de «comunica» al fallar un enchufe (COMUNICA_MS) */
   --duracion-rebote: 280ms;
   --duracion-clic: 140ms; /* clavija macho al encajar en la repisa */
   --duracion-balanceo: 5s;

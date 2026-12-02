@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Sin LiveKit en los tests: la página usa un doble de la voz que enchufa siempre con éxito (app/page.tsx).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__centralitaPrueba = {};
+  });
+});
+
 // Pantalla completa y encaje a cualquier tamaño de ventana.
 // Los puntos de pantalla se sacan del DOM (centro de la imagen de cada clavija y del círculo de
 // agarre), no de la misma fórmula que usa la app, para que el test no se dé la razón a sí mismo.
