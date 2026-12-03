@@ -10,11 +10,11 @@ interface Props {
 }
 
 export function textoOcupacion(n: number): string {
-  if (n <= 0) return "Vacía";
-  return n === 1 ? "1 abonado" : `${n} abonados`;
+  if (n <= 0) return "Empty";
+  return n === 1 ? "1 member" : `${n} members`;
 }
 
-/** «Vacía», «1 abonado» o «N abonados», bajo la placa. Solo aspecto: el dato ya está en el aria-label de la clavija. */
+/** «Empty», «1 member» or «N members», under the plate. Solo aspecto: el dato ya está en el aria-label de la clavija. */
 export default function Ocupacion({ centro, ocupacion, hablando = false }: Props) {
   return (
     <text

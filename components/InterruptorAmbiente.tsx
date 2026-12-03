@@ -31,7 +31,7 @@ export default function InterruptorAmbiente({ x, y }: { x: number; y: number }) 
     <g
       role="switch"
       aria-checked={ambienteActivo}
-      aria-label="Sonido ambiente"
+      aria-label="Ambience sound"
       tabIndex={0}
       className="interruptor-ambiente"
       transform={`translate(${x} ${y})`}
@@ -105,12 +105,12 @@ export default function InterruptorAmbiente({ x, y }: { x: number; y: number }) 
       </g>
       {/* Etiqueta en dorado grabado: filo oscuro de 1 px debajo */}
       <text x={84} y={10} dominantBaseline="hanging" fill="#000" fillOpacity={0.75} aria-hidden="true" style={{ fontFamily: "var(--fuente-texto)", fontSize: "12px" }}>
-        <tspan x={84}>Sonido</tspan>
-        <tspan x={84} dy={15}>ambiente</tspan>
+        <tspan x={84}>Ambience</tspan>
+        <tspan x={84} dy={15}>sound</tspan>
       </text>
       <text x={84} y={9} dominantBaseline="hanging" fill="var(--dorado-viejo)" aria-hidden="true" style={{ fontFamily: "var(--fuente-texto)", fontSize: "12px" }}>
-        <tspan x={84}>Sonido</tspan>
-        <tspan x={84} dy={15}>ambiente</tspan>
+        <tspan x={84}>Ambience</tspan>
+        <tspan x={84} dy={15}>sound</tspan>
       </text>
       {/* Zona de clic: la llave y su rótulo */}
       <rect x={0} y={0} width={150} height={50} fill="transparent" />

@@ -11,4 +11,4 @@ export const LINEAS: Linea[] = [
 
 export const COLORES_CABLE = ["#7a2230", "#2f5d3a", "#1f3a5f", "#c9a227"]; // granate, verde botella, azul marino, mostaza
 /** Nombre de cada color de `COLORES_CABLE`, en el mismo orden, tal como se escribe en la interfaz. */
-export const NOMBRES_COLOR_CABLE = ["granate", "verde botella", "azul marino", "mostaza"] as const;
+export const NOMBRES_COLOR_CABLE = ["Burgundy", "Hunter Green", "Navy Blue", "Goldenrod"] as const;

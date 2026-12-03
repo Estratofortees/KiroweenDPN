@@ -28,7 +28,7 @@ const MAX_PILOTOS = 4;
 const RADIO_TOQUE = 26; // zona de clic y doble clic sobre la toma
 
 export function etiquetaClavija(nombre: string, ocupacion: number): string {
-  return `${nombre}, ${ocupacion} ${ocupacion === 1 ? "abonado" : "abonados"}`;
+  return `${nombre}, ${ocupacion} ${ocupacion === 1 ? "member" : "members"}`;
 }
 
 /**

@@ -103,7 +103,7 @@ export function lineaDeAbonado(estado: EstadoTablero, abonadoId: string): LineaI
   return null;
 }
 
-const NOMBRES_COLOR: Record<ColorCable, string> = { granate: "granate", verde: "verde botella", azul: "azul marino", mostaza: "mostaza" };
+const NOMBRES_COLOR: Record<ColorCable, string> = { granate: "Burgundy", verde: "Hunter Green", azul: "Navy Blue", mostaza: "Goldenrod" };
 
 export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable: colorElegido }: TableroProps) {
   const ev: EventosTablero = { ...NOOP_EVENTOS, ...eventos };
@@ -453,7 +453,7 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
           numero={NUMERO_ABONADO}
           colorCable={colorCable}
           nombreColor={nombreColor}
-          indicacion={!brilloMontado ? undefined : "Tu cable · arrástralo a una clavija"}
+          indicacion={!brilloMontado ? undefined : "Your cable · connect it to a socket"}
           ayudaVisible={enRepisa && !yaEnchufo}
           lineaConectada={arrastrando ? undefined : nombreLinea}
           personas={personas}

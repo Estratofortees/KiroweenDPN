@@ -63,8 +63,8 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
           </div>
         ) : (
           <div className="indicacion">
-            <span className="indicacion-titulo">Arrastra tu cable hasta una clavija</span>
-            <span className="indicacion-ayuda">Las lámparas encendidas tienen gente dentro</span>
+            <span className="indicacion-titulo">Connect your cable to a socket</span>
+            <span className="indicacion-ayuda">If lamps are on it means a member is connected</span>
           </div>
         )}
       </foreignObject>

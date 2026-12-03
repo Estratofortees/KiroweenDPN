@@ -12,10 +12,10 @@ export default function Contadores({ parties, abonados }: Props) {
   return (
     <g aria-hidden="true" pointerEvents="none" textAnchor="end">
       <text x={CONTADORES.x} y={CONTADORES.yParties} dominantBaseline="text-before-edge" className="contador-parties">
-        {parties === 1 ? "1 party activa" : `${parties} parties activas`}
+        {parties === 1 ? "1 active party" : `${parties} active parties`}
       </text>
       <text x={CONTADORES.x} y={CONTADORES.yAbonados} dominantBaseline="text-before-edge" className="contador-abonados">
-        {abonados === 1 ? "1 abonado en línea" : `${abonados} abonados en línea`}
+        {abonados === 1 ? "1 member connected" : `${abonados} members connected`}
       </text>
     </g>
   );
