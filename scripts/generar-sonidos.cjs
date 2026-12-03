@@ -57,14 +57,8 @@ function normalizar(m, pico) {
   return m;
 }
 
+// No se genera "enchufar": el sonido definitivo es public/sonidos/enchufarv2.wav (lib/sonidoMotor.ts).
 const sonidos = {
-  // Clavija entrando en la toma.
-  enchufar() {
-    const m = vacio(0.18);
-    clic(m, 0, { tono: 3100 });
-    clic(m, 0.035, { volumen: 0.5, tono: 2400 });
-    return normalizar(m, 0.8);
-  },
   // Chasquido al sacar la clavija (también «rebote», más lento y bajo).
   desenchufar() {
     const m = vacio(0.2);
