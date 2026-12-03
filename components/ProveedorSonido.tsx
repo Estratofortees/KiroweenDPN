@@ -1,10 +1,14 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { crearMotorSonido, type MotorSonido } from "@/lib/sonidoMotor";
+import { crearMotorSonido, type MotorSonido, type NombreArchivo } from "@/lib/sonidoMotor";
 import { sonidosPorCambio } from "@/lib/sonidoEventos";
 import type { EstadoTablero, EventosTablero } from "@/lib/tipos";
 
 type TipoSonido = Parameters<EventosTablero["onSonido"]>[0];
+/** Sonidos cortos de las acciones: se cargan al momento. */
+const SONIDOS_ACCION: NombreArchivo[] = ["enchufar", "desenchufar", "conexion", "timbre"];
+/** El ambiente (el más pesado) entra con un fundido largo: se carga después, sin quitar red al tablero. */
+const RETRASO_AMBIENTE_MS = 1500;
 
 interface ContextoSonido {
   /** Se conecta a `onSonido` del Tablero. */
@@ -37,11 +41,19 @@ export default function ProveedorSonido({ children, estado = null, miIdentity = 
   useEffect(() => {
     const m = crearMotorSonido();
     motor.current = m;
-    void m.precargar();
+    void m.precargar(SONIDOS_ACCION);
+    let temporizador: ReturnType<typeof setTimeout> | null = null;
+    const cargarAmbiente = () => {
+      temporizador = setTimeout(() => void m.precargar(["ambiente"]), RETRASO_AMBIENTE_MS);
+    };
+    if (document.readyState === "complete") cargarAmbiente();
+    else window.addEventListener("load", cargarAmbiente, { once: true });
     const gesto = () => m.primerGesto();
     window.addEventListener("pointerdown", gesto, { once: true });
     window.addEventListener("keydown", gesto, { once: true });
     return () => {
+      window.removeEventListener("load", cargarAmbiente);
+      if (temporizador) clearTimeout(temporizador);
       window.removeEventListener("pointerdown", gesto);
       window.removeEventListener("keydown", gesto);
       m.fijarAmbiente(false);

@@ -22,7 +22,7 @@ export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColo
       className="tarjeta-escenario"
       style={{ transform: `translate(-50%, -50%) scale(${escala ?? 1})`, opacity: escala === null ? 0 : 1 }}
     >
-      <Image className="tarjeta-fondo" src="/figma/fondos/tarjeta-centro.png" width={1280} height={800} alt="" priority unoptimized draggable={false} />
+      <Image className="tarjeta-fondo" src="/figma/fondos/tarjeta-centro.webp" width={1280} height={800} alt="" priority unoptimized draggable={false} />
       <form onSubmit={onSubmit}>
         <h1 className="solo-lectores">Tarjeta de abonado</h1>
         <label htmlFor="nombre-abonado" className="solo-lectores">
@@ -37,7 +37,7 @@ export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColo
           autoFocus
           autoComplete="off"
         />
-        <Image className="tarjeta-boton-imagen" src="/figma/boton/recibir-cable.png" width={416} height={72} alt="" unoptimized draggable={false} />
+        <Image className="tarjeta-boton-imagen" src="/figma/boton/recibir-cable.webp" width={416} height={72} alt="" unoptimized draggable={false} />
         <button type="submit" className="tarjeta-boton" aria-label="Recibir mi cable" />
         {/* Después del botón: el desplegable se abre encima de él. */}
         {selectorColor}

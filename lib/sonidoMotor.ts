@@ -61,14 +61,21 @@ function contextoDelNavegador(): ContextoLike | null {
   }
 }
 
+/** Sonidos definitivos añadidos a mano. Tienen prioridad sobre los demás archivos del mismo sonido. */
+const ARCHIVOS_DEFINITIVOS: Partial<Record<NombreArchivo, string>> = {
+  enchufar: "enchufarv2.wav",
+};
+
 /**
- * Busca primero el sonido definitivo (`.mp3`, de Freesound) y, si no está, el provisional
- * generado por `scripts/generar-sonidos.cjs` (`.wav`).
+ * Busca primero el sonido definitivo (el de `ARCHIVOS_DEFINITIVOS` o un `.mp3` de Freesound) y,
+ * si no está, el provisional generado por `scripts/generar-sonidos.cjs` (`.wav`).
  */
 async function cargarDePublic(nombre: NombreArchivo): Promise<ArrayBuffer | null> {
-  for (const ext of ["mp3", "wav"]) {
+  const definitivo = ARCHIVOS_DEFINITIVOS[nombre];
+  const candidatos = [...(definitivo ? [definitivo] : []), `${nombre}.mp3`, `${nombre}.wav`];
+  for (const archivo of candidatos) {
     try {
-      const r = await fetch(`/sonidos/${nombre}.${ext}`);
+      const r = await fetch(`/sonidos/${archivo}`);
       if (r.ok) return await r.arrayBuffer();
     } catch {
       /* se prueba el siguiente formato */
@@ -84,8 +91,11 @@ const DEPENDENCIAS_POR_DEFECTO: DependenciasMotor = {
 };
 
 export interface MotorSonido {
-  /** Descarga y decodifica los archivos. Los que falten o no se decodifiquen se omiten. */
-  precargar(): Promise<void>;
+  /**
+   * Descarga y decodifica los archivos (por defecto, todos). Los que falten, no se decodifiquen
+   * o ya estén cargados se omiten.
+   */
+  precargar(nombres?: readonly NombreArchivo[]): Promise<void>;
   /** Reproduce un sonido ya decodificado. Devuelve false si no pudo (sin buffer, sin audio). */
   reproducir(sonido: SonidoAccion): boolean;
   /** Primer pointerdown o keydown: activa el contexto y arranca el ambiente si procede. */
@@ -150,11 +160,12 @@ export function crearMotorSonido(deps: Partial<DependenciasMotor> = {}): MotorSo
   }
 
   return {
-    async precargar() {
+    async precargar(nombres = ARCHIVOS) {
       const ctx = obtenerContexto();
       if (!ctx) return;
       await Promise.all(
-        ARCHIVOS.map(async (nombre) => {
+        nombres.map(async (nombre) => {
+          if (buffers.has(nombre)) return;
           try {
             const datos = await d.cargar(nombre);
             if (!datos) return;

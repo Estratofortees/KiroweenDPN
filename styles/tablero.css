@@ -17,7 +17,7 @@ body {
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: url(/figma/fondos/tablero-ambiente.png) center / cover no-repeat;
+  background: url(/figma/fondos/tablero-ambiente.webp) center / cover no-repeat;
 }
 
 .tablero {
@@ -34,7 +34,7 @@ body {
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: url(/figma/fondos/tarjeta-ambiente.png) center / cover no-repeat;
+  background: url(/figma/fondos/tarjeta-ambiente.webp) center / cover no-repeat;
 }
 
 /* Las piezas SVG dibujan su propio anillo de latón (variante "foco"), que sustituye al del navegador. */

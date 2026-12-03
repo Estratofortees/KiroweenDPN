@@ -43,7 +43,7 @@ export default function ClavijaMacho({ x, y, vista, halo = false, arrastrando = 
       {halo && <circle cx={HALO.cx} cy={HALO.cy} r={HALO.r} fill={`url(#${idHalo})`} />}
       {vista === "lateral" ? (
         <image
-          href="/figma/clavija-macho.png"
+          href="/figma/clavija-macho.webp"
           x={x - MACHO.punta.x}
           y={y - MACHO.punta.y}
           width={MACHO.ancho}

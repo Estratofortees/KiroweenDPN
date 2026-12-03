@@ -119,8 +119,8 @@ test("con teclado: Tab recorre, Enter enchufa, Escape desenchufa y el foco es de
   await page.keyboard.press("Tab");
   await expect(clavijas.nth(0)).toBeFocused();
   await expect(clavijas.nth(0)).toHaveAttribute("aria-label", "Tertulia del café, 0 abonados");
-  // El anillo de latón va dentro de clavija/foco.png.
-  await expect(page.locator('[data-linea="L01"] [data-variante="foco"] image')).toHaveAttribute("href", "/figma/clavija/foco.png");
+  // El anillo de latón va dentro de clavija/foco.webp.
+  await expect(page.locator('[data-linea="L01"] [data-variante="foco"] image')).toHaveAttribute("href", "/figma/clavija/foco.webp");
   await page.keyboard.press("Tab");
   await expect(clavijas.nth(1)).toBeFocused();
   await page.keyboard.press("Enter");

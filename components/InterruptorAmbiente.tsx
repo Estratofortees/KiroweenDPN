@@ -34,7 +34,7 @@ export default function InterruptorAmbiente({ x, y }: { x: number; y: number }) 
     >
       {/* Una sola imagen (llave abierta): apagado se muestra volteada y atenuada. */}
       <image
-        href="/figma/interruptor/abierto.png"
+        href="/figma/interruptor/abierto.webp"
         width={82}
         height={50}
         transform={ambienteActivo ? undefined : "translate(82 0) scale(-1 1)"}

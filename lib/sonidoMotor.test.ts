@@ -57,6 +57,23 @@ describe("crearMotorSonido", () => {
     expect(m.ultimaLatenciaMs!).toBeLessThan(50);
   });
 
+  it("precarga solo los archivos pedidos y no repite los ya cargados", async () => {
+    const { ctx } = simulado();
+    const cargados: NombreArchivo[] = [];
+    const m = crearMotorSonido({
+      crearContexto: () => ctx,
+      cargar: async (n) => {
+        cargados.push(n);
+        return new ArrayBuffer(1);
+      },
+    });
+    await m.precargar(["enchufar", "timbre"]);
+    expect(cargados).toEqual(["enchufar", "timbre"]);
+    expect(m.reproducir("enchufar")).toBe(true);
+    expect(m.reproducir("desenchufar")).toBe(false);
+    await m.precargar();
+    expect(cargados.sort()).toEqual(["ambiente", "conexion", "desenchufar", "enchufar", "timbre"]);
+  });
   it("rebote reutiliza desenchufar más grave y suave", async () => {
     const { ctx, fuentes, ganancias } = simulado();
     const cargados: NombreArchivo[] = [];

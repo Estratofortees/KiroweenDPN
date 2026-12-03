@@ -23,7 +23,7 @@ function Placa({ texto, x, y }: { texto: string; x: number; y: number }) {
   const { factor, comprimir } = ajusteTexto(texto, ANCHO_UTIL_PLACA);
   return (
     <g>
-      <image href="/figma/placa/vacia.png" x={x - 90} y={y - 29} width={180} height={58} />
+      <image href="/figma/placa/vacia.webp" x={x - 90} y={y - 29} width={180} height={58} />
       <text
         x={x}
         y={y}

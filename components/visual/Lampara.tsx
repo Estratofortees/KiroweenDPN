@@ -9,7 +9,7 @@ interface Props {
 }
 const TAMANO = 176; // la imagen incluye el halo; la lámpara mide 32 px
 /**
- * Lámpara de 32 px. Un PNG por estado (public/figma/lampara). Hablando parpadea (animaciones.css).
+ * Lámpara de 32 px. Una imagen por estado (public/figma/lampara). Hablando parpadea (animaciones.css).
  * Con prefers-reduced-motion queda fija.
  */
 export default function Lampara({ estado, x, y, comunica = false }: Props) {
@@ -18,15 +18,15 @@ export default function Lampara({ estado, x, y, comunica = false }: Props) {
     // Debajo la lámpara apagada; encima la encendida, que se apaga y enciende a pasos.
     return (
       <g aria-hidden="true" data-estado="comunica">
-        <image href="/figma/lampara/apagada.png" {...caja} pointerEvents="none" />
-        <image href="/figma/lampara/hablando.png" {...caja} className="lampara-comunica" pointerEvents="none" />
+        <image href="/figma/lampara/apagada.webp" {...caja} pointerEvents="none" />
+        <image href="/figma/lampara/hablando.webp" {...caja} className="lampara-comunica" pointerEvents="none" />
       </g>
     );
   }
   return (
     <g aria-hidden="true" data-estado={estado}>
       <image
-        href={`/figma/lampara/${estado}.png`}
+        href={`/figma/lampara/${estado}.webp`}
         {...caja}
         className={estado === "hablando" ? "lampara-halo" : undefined}
         pointerEvents="none"

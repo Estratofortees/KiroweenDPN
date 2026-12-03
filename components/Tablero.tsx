@@ -430,7 +430,7 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
         onLostPointerCapture={terminar}
       >
         <title>{`Centralita de ${nombre}`}</title>
-        <image href="/figma/fondos/tablero-centro.png" x={0} y={0} width={ANCHO_TABLERO} height={ALTO_TABLERO} aria-hidden="true" pointerEvents="none" />
+        <image href="/figma/fondos/tablero-centro.webp" x={0} y={0} width={ANCHO_TABLERO} height={ALTO_TABLERO} aria-hidden="true" pointerEvents="none" />
         <Reloj />
         <Contadores parties={partiesActivas} abonados={abonadosEnLinea} />
         <Repisa

@@ -92,16 +92,16 @@ for (const [i, [ancho, alto]] of TAMANOS.entries()) {
   test(`a ${ancho}×${alto} (y luego ${ancho2}×${alto2} sin recargar) el cable entra en la clavija apuntada`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: alto });
     await page.goto("/");
-    await comprobarASangre(page, ancho, alto, ".escena-tarjeta", "/figma/fondos/tarjeta-ambiente.png");
+    await comprobarASangre(page, ancho, alto, ".escena-tarjeta", "/figma/fondos/tarjeta-ambiente.webp");
     await page.screenshot({ path: `test-results/sangre-tarjeta-${ancho}x${alto}.png` });
 
     await entrar(page);
-    await comprobarASangre(page, ancho, alto, ".escena", "/figma/fondos/tablero-ambiente.png");
+    await comprobarASangre(page, ancho, alto, ".escena", "/figma/fondos/tablero-ambiente.webp");
     await page.screenshot({ path: `test-results/sangre-tablero-${ancho}x${alto}.png` });
     await recorrerClavijas(page);
 
     await page.setViewportSize({ width: ancho2, height: alto2 });
-    await comprobarASangre(page, ancho2, alto2, ".escena", "/figma/fondos/tablero-ambiente.png");
+    await comprobarASangre(page, ancho2, alto2, ".escena", "/figma/fondos/tablero-ambiente.webp");
     await recorrerClavijas(page);
   });
 }

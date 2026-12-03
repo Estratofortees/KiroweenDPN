@@ -20,7 +20,7 @@ export default function Clavija({ variante, x, y, numero, foco = false }: Props)
   return (
     <g aria-hidden="true" transform={`translate(${x} ${y})`} data-variante={variante}>
       <g className={enchufada ? "clavija-rebote" : undefined}>
-        <image href={`/figma/clavija/${variante}.png`} x={-TAMANO / 2} y={-TAMANO / 2} width={TAMANO} height={TAMANO} pointerEvents="none" />
+        <image href={`/figma/clavija/${variante}.webp`} x={-TAMANO / 2} y={-TAMANO / 2} width={TAMANO} height={TAMANO} pointerEvents="none" />
       </g>
       {/* Una clavija enchufada no tiene imagen de foco: el anillo de latón se dibuja en código. */}
       {enchufada && foco && <circle r={20 + 2 + 1.5} fill="none" stroke="var(--foco-anillo)" strokeWidth={3} data-foco="true" />}

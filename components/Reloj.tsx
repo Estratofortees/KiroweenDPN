@@ -23,14 +23,14 @@ export default function Reloj() {
   const gradosHora = (h % 12) * 30 + m / 2;
   return (
     <g aria-hidden="true" pointerEvents="none" data-capa="reloj">
-      <image href="/figma/reloj/esfera.png" x={RELOJ.x} y={RELOJ.y} width={96} height={96} />
+      <image href="/figma/reloj/esfera.webp" x={RELOJ.x} y={RELOJ.y} width={96} height={96} />
       <g transform={`translate(${RELOJ.centroX} ${RELOJ.centroY})`}>
         <Aguja grados={gradosHora} largo={17} cola={4} ancho={2.4} color="#0E1420" />
         <Aguja grados={gradosMinuto} largo={25} cola={4} ancho={1.6} color="#0E1420" />
         <Aguja grados={s * 6} largo={27} cola={7} ancho={0.6} color="#8E2A3A" />
         <circle r={2.2} fill="var(--laton-claro)" stroke="#2E2008" strokeWidth={0.3} />
       </g>
-      <image href="/figma/reloj/cristal.png" x={RELOJ.x} y={RELOJ.y} width={96} height={96} />
+      <image href="/figma/reloj/cristal.webp" x={RELOJ.x} y={RELOJ.y} width={96} height={96} />
     </g>
   );
 }

@@ -36,7 +36,7 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
   const c = INDICACION;
   return (
     <g>
-      <image href="/figma/tarjeta-mini/papel.png" x={t.x - 12} y={t.y - 12} width={254} height={99} aria-hidden="true" />
+      <image href="/figma/tarjeta-mini/papel.webp" x={t.x - 12} y={t.y - 12} width={254} height={99} aria-hidden="true" />
       <foreignObject x={t.textoX} y={t.textoY} width={t.x + t.ancho - t.textoX} height={t.y + t.alto - t.textoY} pointerEvents="none">
         <div className="mini-tarjeta">
           <span className="mini-tarjeta-etiqueta">{`Abonado Nº ${numero}`}</span>
@@ -82,6 +82,6 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
 /** Labio de latón del pasacables: va por encima del cordón para que entre por debajo. */
 export function LabioPasacables() {
   return (
-    <image href="/figma/pasacables/labio.png" x={PASACABLES.x - 21} y={PASACABLES.y - 13} width={42} height={26} aria-hidden="true" pointerEvents="none" />
+    <image href="/figma/pasacables/labio.webp" x={PASACABLES.x - 21} y={PASACABLES.y - 13} width={42} height={26} aria-hidden="true" pointerEvents="none" />
   );
 }

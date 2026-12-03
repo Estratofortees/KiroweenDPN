@@ -1,6 +1,7 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { COLORES_CABLE } from "@/config/lineas";
+import { precargarTablero, precargarTableroAlTerminarDeCargar } from "./precargaTablero";
 import SelectorColor from "./SelectorColor";
 import VisualTarjeta from "./visual/TarjetaAbonado";
 
@@ -17,10 +18,14 @@ export default function TarjetaAbonado({
 }) {
   const [nombre, setNombre] = useState("");
   const [color, setColor] = useState(colorInicial);
+  // Mientras se escribe el nombre, el tablero se descarga en segundo plano.
+  useEffect(() => precargarTableroAlTerminarDeCargar(), []);
   function enviar(e: FormEvent) {
     e.preventDefault();
     const limpio = nombre.trim().slice(0, MAX_NOMBRE);
-    if (limpio) alConfirmar(limpio, color);
+    if (!limpio) return;
+    precargarTablero(); // por si se confirma antes de que empezara la precarga
+    alConfirmar(limpio, color);
   }
   return (
     <VisualTarjeta

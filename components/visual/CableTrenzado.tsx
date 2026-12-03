@@ -15,7 +15,7 @@ interface Props {
 const SEPARACION_MAXIMA_PX = 14; // separación de la sombra lejana donde más cuelga
 const PUNTOS_CONTACTO = 4; // puntos de cada extremo que reciben la sombra de contacto
 /** Textura de algodón trenzado (gris neutro) que se repite cada 30 px. */
-export const TRENZADO = { href: "/figma/texturas/trenzado.png", lado: 30 } as const;
+export const TRENZADO = { href: "/figma/texturas/trenzado.webp", lado: 30 } as const;
 
 /** Patrón SVG con la textura de trenzado. Va dentro de un <defs>. */
 export function PatronTrenzado({ id }: { id: string }) {

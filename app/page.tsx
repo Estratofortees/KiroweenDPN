@@ -1,13 +1,16 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { COLORES_CABLE } from "@/config/lineas";
 import ProveedorSonido, { useSonido } from "@/components/ProveedorSonido";
 import Tablero from "@/components/Tablero";
 import TarjetaAbonado from "@/components/TarjetaAbonado";
+import { esperarFondosDelTablero, fondosDelTableroListos } from "@/components/precargaTablero";
 import { useVozPresencia, type VozPresencia } from "@/components/useVozPresencia";
 import type { LineaId, ResultadoEnchufe } from "@/lib/tipos";
 
 const ALFABETO = "abcdefghijklmnopqrstuvwxyz0123456789";
+/** Si los fondos del tablero no llegan en este tiempo, se pinta el tablero igualmente. */
+const ESPERA_MAXIMA_FONDOS_MS = 1500;
 
 declare global {
   interface Window {
@@ -49,6 +52,21 @@ export default function Page() {
   // Color asignado por defecto; la tarjeta lo usa como valor inicial y devuelve el elegido.
   const [colorCable, setColorCable] = useState<string>(COLORES_CABLE[0]);
   const [prueba] = useState(dobleDePrueba);
+  // El tablero se pinta en cuanto sus fondos están decodificados (lo normal: se precargan mientras
+  // se escribe el nombre). Si aún no lo están, la tarjeta se queda con «Conectando con la centralita…».
+  const [fondosListos, setFondosListos] = useState(false);
+  useEffect(() => {
+    if (!nombre || fondosListos) return;
+    let vivo = true;
+    const listo = () => vivo && setFondosListos(true);
+    const limite = setTimeout(listo, ESPERA_MAXIMA_FONDOS_MS);
+    void esperarFondosDelTablero().then(listo);
+    return () => {
+      vivo = false;
+      clearTimeout(limite);
+    };
+  }, [nombre, fondosListos]);
+  const verTablero = nombre !== null && (fondosListos || fondosDelTableroListos());
   // Las conexiones con LiveKit empiezan al confirmar la tarjeta (nunca con el doble de los tests).
   const vozReal = useVozPresencia(nombre && !prueba ? { nombre, identity: abonadoId, colorCable } : null);
   const voz = useMemo<VozPresencia>(() => {
@@ -59,7 +77,7 @@ export default function Page() {
 
   return (
     <ProveedorSonido estado={voz.estado} miIdentity={abonadoId}>
-      {nombre ? (
+      {verTablero && nombre ? (
         <Escena nombre={nombre} abonadoId={abonadoId} colorCable={colorCable} voz={voz} />
       ) : (
         <main className="escena-tarjeta">
@@ -70,6 +88,11 @@ export default function Page() {
               setNombre(n);
             }}
           />
+          {nombre && (
+            <p className="aviso-conectando" role="status">
+              Conectando con la centralita…
+            </p>
+          )}
         </main>
       )}
     </ProveedorSonido>

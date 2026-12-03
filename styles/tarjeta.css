@@ -180,3 +180,38 @@
   font-weight: 500;
   color: var(--tinta);
 }
+/* Espera corta tras confirmar, solo si el tablero aún no está descargado: rótulo en cursiva
+   sobre un velo de madera, que entra con un fundido y late despacio como una lámpara. */
+.aviso-conectando {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--velo-escena);
+  color: var(--papel);
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: var(--texto-titulo-grande);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  animation:
+    aviso-entra 160ms ease-out both,
+    aviso-late 1.2s ease-in-out 160ms infinite;
+}
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aviso-late {
+  50% {
+    color: var(--luz-ambar);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-conectando {
+    animation: none;
+  }
+}
