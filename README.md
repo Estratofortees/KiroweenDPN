@@ -1,91 +1,96 @@
 # Centralita
 
-Salas de voz con la interfaz de una centralita telefónica manual de los años 20. Para entrar en una *party* enchufas tu cable en su clavija; para salir, lo desenchufas. No hay botones de «unirse» ni listas de canales: todo lo hace el tablero.
+Voice rooms whose interface is a 1920s manual telephone switchboard. To join a *party* you plug your cable into its socket; to leave, you unplug it. There are no "join" buttons or channel lists: the switchboard does everything.
 
-Proyecto para **Kiroween 2026**, categoría *Resurrection*. Es un homenaje a las operadoras que conectaban a mano las llamadas de Madrid desde el edificio de Telefónica de la Gran Vía, y a las *party lines*, las líneas compartidas en las que cualquiera podía descolgar y unirse a la conversación.
+Project for **Kiroween 2026**, *Resurrection* category. It pays tribute to the operators who connected Madrid's calls by hand from the Telefónica building on Gran Vía, and to *party lines*, the shared lines where anyone could pick up and join the conversation.
 
-## Qué hace
+## What it does
 
-- **Tarjeta de abonado:** escribes tu nombre y eliges el color de tu cable.
-- **Tablero de 6 líneas:** cada clavija es una sala de voz real de LiveKit, con un máximo de 4 abonados.
-- **Enchufar = entrar:** arrastras el cable (o usas Tab y Enter) hasta una clavija y entras en la sala con tu micrófono. Si lo sueltas lejos, el cable vuelve a la repisa con un muelle.
-- **Cambiar de línea en un gesto:** enchufarte en otra clavija te saca de la anterior.
-- **Lámparas y pilotos en vivo:** la lámpara está apagada si la sala está vacía, encendida si hay gente y parpadea si alguien habla. Un piloto por abonado, del color de su cable. Lo ves también en las líneas en las que no estás.
-- **«Comunica»:** si la línea está llena, el micrófono no está disponible o falla la red, el cable vuelve, suena el tono y la lámpara da tres destellos.
-- **Sonido:** clic al enchufar, tono de conexión, chasquido al desenchufar, timbre cuando alguien entra en tu party y ambiente de sala que se puede apagar.
-- **Teclado:** Tab recorre las clavijas, Enter o Espacio enchufa y Escape desenchufa.
+- **Subscriber card:** you type your name and choose the colour of your cable.
+- **6-line switchboard:** each socket is a real LiveKit voice room, with a maximum of 4 members.
+- **Plug in = join:** you drag the cable (or use Tab and Enter) to a socket and join the room with your microphone. If you drop it far away, the cable springs back to the shelf.
+- **Switch lines in one move:** plugging into another socket takes you out of the previous one.
+- **Live lamps and pilot lights:** the lamp is off if the room is empty, on if there are people, and it flickers when someone is talking. One pilot light per member, in the colour of their cable. You also see this on the lines you are not in.
+- **"Line busy":** if the line is full, the microphone is unavailable or the network fails, the cable springs back, the tone plays and the lamp flashes three times.
+- **Sound:** a click when plugging in, a connection tone, a snap when unplugging, a bell when someone joins your party, and room ambience that can be turned off.
+- **Keyboard:** Tab moves through the sockets, Enter or Space plugs in and Escape unplugs.
 
-## Cómo funciona
+## How it works
 
-Una sola app Next.js y LiveKit Cloud para el audio. No hay base de datos.
+A single Next.js app and LiveKit Cloud for audio. There is no database.
 
-- Cada navegador abre **dos conexiones**: la sala `centralita` (solo datos) para ver todo el tablero en tiempo real, y la sala de la party (audio) mientras el cable está enchufado.
-- `POST /api/token` valida la petición, comprueba que la party no está llena y firma un token de 10 minutos. El secreto de LiveKit no sale nunca del servidor.
-- `GET /api/tablero` consulta a LiveKit quién hay en cada sala. El navegador la llama cada 5 segundos para corregir cualquier mensaje perdido.
+- Each browser opens **two connections**: the `centralita` room (data only) to see the whole switchboard in real time, and the party room (audio) while the cable is plugged in.
+- `POST /api/token` validates the request, checks that the party is not full and signs a 10-minute token. The LiveKit secret never leaves the server.
+- `GET /api/tablero` asks LiveKit who is in each room. The browser calls it every 5 seconds to correct any lost message.
 
-Los detalles están en `.kiro/steering/livekit.md` y en las specs de `.kiro/specs/`.
+The details are in `.kiro/steering/livekit.md` and in the specs under `.kiro/specs/`.
 
-## Ejecutarlo en local
+## Running it on web
 
-Necesitas Node.js 20 o superior.
+Easiest way to run the project, just visit:
+https://kiroween-centralita-dpn.vercel.app/
+
+## Running it locally
+
+You need Node.js 20 or later.
 
 ```bash
 npm install
-cp .env.example .env.local   # en Windows: copy .env.example .env.local
+cp .env.example .env.local   # on Windows: copy .env.example .env.local
 ```
 
-Rellena `.env.local` con una de estas dos opciones:
+Fill in `.env.local` with one of these two options:
 
-- **LiveKit Cloud** (gratis, plan Build): crea un proyecto, ve a *Settings → API Keys* y copia la URL (`wss://…livekit.cloud`), la clave y el secreto en `LIVEKIT_URL`, `LIVEKIT_API_KEY` y `LIVEKIT_API_SECRET`.
-- **Servidor local:** instala [`livekit-server`](https://docs.livekit.io/home/self-hosting/local/) y arráncalo con `livekit-server --dev`. Después usa `LIVEKIT_URL=ws://localhost:7880`, `LIVEKIT_API_KEY=devkey` y `LIVEKIT_API_SECRET=secret`.
+- **LiveKit Cloud** (free, Build plan): create a project, go to *Settings → API Keys* and copy the URL (`wss://…livekit.cloud`), the key and the secret into `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
+- **Local server:** install [`livekit-server`](https://docs.livekit.io/home/self-hosting/local/) and start it with `livekit-server --dev`. Then use `LIVEKIT_URL=ws://localhost:7880`, `LIVEKIT_API_KEY=devkey` and `LIVEKIT_API_SECRET=secret`.
 
-Comandos:
+Commands:
 
 ```bash
 npm run dev        # http://localhost:3000
-npm test           # tests de Vitest (lógica de lib/)
-npm run build      # build de producción
-npm run test:e2e   # tests de Playwright con el Chrome del equipo (no conectan con LiveKit)
+npm test           # Vitest tests (lib/ logic)
+npm run build      # production build
+npm run test:e2e   # Playwright tests with the machine's Chrome (they do not connect to LiveKit)
 ```
 
-### Probar la voz entre varias personas
+### Testing voice between several people
 
-1. Abre http://localhost:3000 en dos o más navegadores o pestañas. **Usa auriculares** si están en el mismo ordenador, para que no haya eco.
-2. En cada uno, escribe un nombre distinto y acepta el permiso del micrófono cuando lo pida.
-3. Enchufa dos de ellos en la misma línea: os oís y la lámpara parpadea cuando alguien habla.
-4. Desde un tercer navegador que no esté en esa línea, comprueba que ves 2 pilotos con los colores de sus cables.
-5. Desenchufa uno: su piloto se apaga en los demás en menos de 5 segundos.
-6. Con 4 abonados en una línea, un quinto que intente enchufarse recibe «comunica» y su cable vuelve a la repisa.
+1. Open http://localhost:3000 in two or more browsers or tabs. **Use headphones** if they are on the same computer, to avoid echo.
+2. In each one, type a different name and accept the microphone permission when asked.
+3. Plug two of them into the same line: you hear each other and the lamp flickers when someone talks.
+4. From a third browser that is not on that line, check that you see 2 pilot lights in the colours of their cables.
+5. Unplug one: their pilot light goes out for the others in less than 5 seconds.
+6. With 4 members on a line, a fifth one trying to plug in gets "line busy" and their cable springs back to the shelf.
 
-Al terminar, cierra las pestañas: la sala `centralita` también gasta minutos del plan gratuito.
+When you finish, close the tabs: the `centralita` room also uses minutes from the free plan.
 
-## Despliegue en Vercel
+## Deploying to Vercel
 
-1. Importa el repositorio de GitHub en Vercel (framework: Next.js, sin cambiar nada más).
-2. En *Project Settings → Environment Variables*, añade `LIVEKIT_URL`, `LIVEKIT_API_KEY` y `LIVEKIT_API_SECRET` para *Production* y *Preview*.
-3. Cada push a `main` despliega solo.
+1. Import the GitHub repository into Vercel (framework: Next.js, change nothing else).
+2. In *Project Settings → Environment Variables*, add `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` for *Production* and *Preview*.
+3. Every push to `main` deploys automatically.
 
-## Cómo usamos Kiro
+## How we used Kiro
 
-Todo el código se ha generado con Kiro. La carpeta `.kiro/` lo documenta:
+All the code was generated with Kiro. The `.kiro/` folder documents it:
 
-- **Steering** (`.kiro/steering/`): producto, stack, estructura, estilo de 1929, reglas de Figma a código, el contrato compartido `lib/tipos.ts` y lo aprendido de LiveKit en la prueba técnica.
-- **Specs** (`.kiro/specs/`): `tablero-cable`, `aspecto-centralita` y `voz-y-presencia`, cada una con requisitos, diseño y tareas.
-- **Hooks** (`.kiro/hooks/`): el diario de Kiro, que añade una entrada a `docs/kiro-log.md` al terminar cada tarea.
-- **Diario:** `docs/kiro-log.md`.
+- **Steering** (`.kiro/steering/`): product, stack, structure, 1929 style, Figma-to-code rules, the shared contract `lib/tipos.ts` and what we learned about LiveKit in the technical spike.
+- **Specs** (`.kiro/specs/`): `tablero-cable`, `aspecto-centralita` and `voz-y-presencia`, each with requirements, design and tasks.
+- **Hooks** (`.kiro/hooks/`): the Kiro journal, which adds an entry to `docs/kiro-log.md` when each task finishes.
+- **Journal:** `docs/kiro-log.md`.
 
-## Créditos
+## Credits
 
-**Tipografías** (de Google Fonts, guardadas en `public/fuentes/` y cargadas con `next/font/local`):
+**Fonts** (from Google Fonts, stored in `public/fuentes/` and loaded with `next/font/local`):
 
-- [Playfair Display](https://fonts.google.com/specimen/Playfair+Display), de Claus Eggers Sørensen. SIL Open Font License 1.1.
-- [Special Elite](https://fonts.google.com/specimen/Special+Elite), de Astigmatic. Apache License 2.0.
-- [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans), de IBM. SIL Open Font License 1.1.
+- [Playfair Display](https://fonts.google.com/specimen/Playfair+Display), by Claus Eggers Sørensen. SIL Open Font License 1.1.
+- [Special Elite](https://fonts.google.com/specimen/Special+Elite), by Astigmatic. Apache License 2.0.
+- [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans), by IBM. SIL Open Font License 1.1.
 
-**Sonidos:** los de `public/sonidos/*.wav` son provisionales y están sintetizados por código con `scripts/generar-sonidos.cjs` (sin material de terceros). Los definitivos de Freesound se guardan como `public/sonidos/<nombre>.mp3` (`enchufar`, `desenchufar`, `conexion`, `timbre`, `ambiente`) y tienen prioridad sobre los `.wav`. Añade aquí el enlace, el autor y la licencia de cada uno.
+**Sounds:** the ones in `public/sonidos/*.wav` are placeholders, synthesised in code with `scripts/generar-sonidos.cjs` (no third-party material). The final ones from Freesound are stored as `public/sonidos/<name>.mp3` (`enchufar`, `desenchufar`, `conexion`, `timbre`, `ambiente`) and take priority over the `.wav` files. Add the link, author and licence of each one here.
 
-**Imágenes:** las piezas del tablero (`public/figma/`) son diseño propio hecho en Figma. No usamos fotos con derechos, ni el nombre o la estética de ninguna serie, ni el logo de Telefónica.
+**Images:** the switchboard pieces (`public/figma/`) are our own design made in Figma. We do not use copyrighted photos, the name or look of any series, or the Telefónica logo.
 
-## Licencia
+## License
 
 [MIT](LICENSE).
