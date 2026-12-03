@@ -35,8 +35,7 @@ export default function FichaAbonados({ id, lampara, lado, filas }: Props) {
             {filas.map((f) => (
               <li key={f.identity} className="ficha-fila" data-propia={f.propia || undefined}>
                 <span className="ficha-numero">{`Nº ${f.numero === null ? "··" : formatearNumero(f.numero)}`}</span>
-                <span className="ficha-nombre">{f.nombre}</span>
-                {f.propia && <span className="ficha-tu">(tú)</span>}
+                <span className="ficha-nombre">{f.propia ? "Tú" : f.nombre}</span>
               </li>
             ))}
           </ul>

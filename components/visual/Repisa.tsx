@@ -53,8 +53,7 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
               {personas.map((p) => (
                 <span key={p.identity} className="indicacion-persona" data-hablando={p.hablando || undefined}>
                   <span className="indicacion-punto" aria-hidden="true" />
-                  {p.nombre}
-                  {p.propia ? " (tú)" : ""}
+                  {p.propia ? "Tú" : p.nombre}
                   {p.hablando ? " · hablando" : ""}
                 </span>
               ))}
