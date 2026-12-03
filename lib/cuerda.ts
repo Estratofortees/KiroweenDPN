@@ -138,19 +138,26 @@ export function pasoCuerda(
   const salida: Punto = { x: extremo.x, y: extremo.y + longitudSegmento };
   const entrada: Punto = { x: origen.x, y: origen.y - longitudSegmento };
   const reparto = 1 / opciones.iteraciones;
-  for (let it = 0; it < opciones.iteraciones; it++) {
+  /** Una pasada de restricciones de longitud. Devuelve el peor estiramiento (tramo / reposo) encontrado. */
+  const restringir = (): number => {
+    let peor = 0;
     for (let i = 0; i < n - 1; i++) {
       const p1 = puntos[i];
       const p2 = puntos[i + 1];
       const dx = p2.x - p1.x;
       const dy = p2.y - p1.y;
       const dist = Math.hypot(dx, dy) || 0.0001;
+      if (longitudSegmento > 0) peor = Math.max(peor, dist / longitudSegmento);
       const dif = (dist - longitudSegmento) / dist / 2;
       const fijo1 = i === 0;
       const fijo2 = i + 1 === n - 1;
       if (!fijo1) { p1.x += dx * dif * (fijo2 ? 2 : 1); p1.y += dy * dif * (fijo2 ? 2 : 1); }
       if (!fijo2) { p2.x -= dx * dif * (fijo1 ? 2 : 1); p2.y -= dy * dif * (fijo1 ? 2 : 1); }
     }
+    return peor;
+  };
+  for (let it = 0; it < opciones.iteraciones; it++) {
+    restringir();
     if (n > 3) {
       atraer(puntos[n - 2], salida, opciones.salidaClavija * reparto * 4);
       atraer(puntos[1], entrada, opciones.entradaPasacables * reparto * 4);
@@ -166,6 +173,9 @@ export function pasoCuerda(
     atraer(puntos[n - 2], salida, opciones.salidaClavija * 0.5);
     atraer(puntos[1], entrada, opciones.entradaPasacables * 0.5);
   }
+  // Pasada final: la tensión, la salida y la entrada mueven puntos después de las restricciones;
+  // se vuelven a aplicar hasta que ningún tramo se estire más de un 1 % (con tope).
+  for (let it = 0; it < 200 && restringir() > 1.01; it++);
 }
 /** Devuelve el id de la clavija más cercana dentro del radio, o null. */
 export function clavijaCercana(

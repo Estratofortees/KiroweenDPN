@@ -41,6 +41,8 @@ export async function POST(req: Request) {
     canSubscribe: true,
     canPublish: Boolean(linea), // la sala centralita es solo datos
     canPublishData: true,
+    // Solo para el atributo "hablando" (lo lee /api/tablero). Nombre y color vienen firmados en el token.
+    canUpdateOwnMetadata: Boolean(linea),
   });
   // La URL del servidor no es secreta; se devuelve aquí para no necesitar NEXT_PUBLIC_.
   return NextResponse.json({ token: await at.toJwt(), url: cfg.url });

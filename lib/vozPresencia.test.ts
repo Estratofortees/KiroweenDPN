@@ -136,6 +136,20 @@ describe("presencia", () => {
     expect(r2).toEqual(r);
   });
 
+  it("reconciliar: quién habla sale de la instantánea en otras líneas y del estado local en la mía", () => {
+    const yo = { identity: "yo", linea: "L01", nombre: "Yo", colorCable: COLORES_CABLE[0] };
+    let local = estadoVacio(LINEAS);
+    local.lineas.L01 = { abonados: [abonado("ab-a"), abonado("yo")], alguienHabla: false };
+    local = marcarHablantes(local, "L01", ["ab-a"]);
+    const instantanea = estadoVacio(LINEAS);
+    instantanea.lineas.L01 = { abonados: [abonado("ab-a"), abonado("yo")], alguienHabla: false }; // va retrasada
+    instantanea.lineas.L02 = { abonados: [{ ...abonado("ab-b"), hablando: true }], alguienHabla: true };
+    const r = reconciliar({ local, instantanea, yo, recientes: {}, ahora: 0, graciaMs: 4000 });
+    expect(r.lineas.L01.alguienHabla).toBe(true);
+    expect(r.lineas.L02.alguienHabla).toBe(true);
+    instantanea.lineas.L02 = { abonados: [abonado("ab-b")], alguienHabla: false };
+    expect(reconciliar({ local: r, instantanea, yo, recientes: {}, ahora: 0, graciaMs: 4000 }).lineas.L02.alguienHabla).toBe(false);
+  });
   it("debeCeder: con 5 dentro solo cede el último en llegar", () => {
     const ps = ["a", "b", "c", "d", "e"].map((identity, i) => ({ identity, joinedAt: i }));
     expect(ps.filter((p) => debeCeder(ps, p.identity, 4)).map((p) => p.identity)).toEqual(["e"]);

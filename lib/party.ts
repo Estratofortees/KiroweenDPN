@@ -1,21 +1,19 @@
 import {
   ConnectionError,
+  createLocalAudioTrack,
   DisconnectReason,
   Room,
   RoomEvent,
   Track,
-  type Participant,
+  type LocalAudioTrack,
   type RemoteTrack,
 } from "livekit-client";
-import { decodificarMensaje, codificarMensaje } from "./centralita";
-import type { Directorio } from "./presencia";
 import { debeCeder } from "./presencia";
 import { ErrorMicro, ErrorSalaLlena, ErrorToken } from "./sesionVoz";
-import type { MensajeCentralita } from "./tipos";
-import { SALA_CENTRALITA } from "./tipos";
 
 // Adaptador del navegador: todo lo que toca livekit-client. Sin lógica de decisión.
-// Dos conexiones por abonado (plan A, probado el sábado): centralita (datos) y la party (audio).
+// Una sola conexión por abonado, y solo mientras su cable está enchufado: LiveKit Cloud cobra cada
+// minuto conectado. La presencia del resto del tablero se lee en el servidor (/api/tablero).
 // La URL de LiveKit llega en la respuesta de /api/token: no hay variables NEXT_PUBLIC_.
 
 export { ErrorMicro, ErrorSalaLlena, ErrorToken };
@@ -44,59 +42,6 @@ export async function pedirToken(sala: string, datos: DatosAbonado): Promise<{ t
   return (await r.json()) as { token: string; url: string };
 }
 
-function datosDe(p: Participant): { nombre: string; colorCable: string } {
-  return { nombre: p.name || p.identity, colorCable: p.attributes?.colorCable ?? "" };
-}
-
-// ---------- Sala centralita (datos) ----------
-
-export interface ManejadoresCentralita {
-  alMensaje(m: MensajeCentralita, remitente: string | undefined): void;
-  /** Nombre y color de cada participante de centralita (incluido uno mismo). */
-  alCambiarDirectorio(dir: Directorio): void;
-  alEntrarParticipante(identity: string): void;
-  alSalirParticipante(identity: string): void;
-}
-
-export async function conectarCentralita(datos: DatosAbonado, h: ManejadoresCentralita): Promise<Room> {
-  const room = new Room();
-  const avisarDirectorio = () => {
-    const dir: Directorio = { [room.localParticipant.identity]: datosDe(room.localParticipant) };
-    for (const p of room.remoteParticipants.values()) dir[p.identity] = datosDe(p);
-    h.alCambiarDirectorio(dir);
-  };
-  room
-    .on(RoomEvent.DataReceived, (payload, participante) => {
-      const m = decodificarMensaje(payload);
-      if (m) h.alMensaje(m, participante?.identity);
-    })
-    .on(RoomEvent.ParticipantConnected, (p) => {
-      avisarDirectorio();
-      h.alEntrarParticipante(p.identity);
-    })
-    .on(RoomEvent.ParticipantDisconnected, (p) => {
-      avisarDirectorio();
-      h.alSalirParticipante(p.identity);
-    })
-    .on(RoomEvent.ParticipantAttributesChanged, avisarDirectorio)
-    .on(RoomEvent.ParticipantNameChanged, avisarDirectorio);
-
-  const { token, url } = await pedirToken(SALA_CENTRALITA, datos);
-  await room.connect(url, token);
-  avisarDirectorio();
-  return room;
-}
-
-/** Publica un mensaje en modo fiable. DataReceived no entrega los propios: el estado local se aplica aparte. */
-export async function publicar(room: Room, m: MensajeCentralita): Promise<void> {
-  await room.localParticipant.publishData(codificarMensaje(m), { reliable: true });
-}
-
-/** Envía un mensaje solo a un participante (p. ej. la foto del estado a quien acaba de entrar). */
-export async function publicarA(room: Room, m: MensajeCentralita, identity: string): Promise<void> {
-  await room.localParticipant.publishData(codificarMensaje(m), { reliable: true, destinationIdentities: [identity] });
-}
-
 // ---------- Sala de la party (audio) ----------
 
 export interface ManejadoresParty {
@@ -105,6 +50,8 @@ export interface ManejadoresParty {
   alCortarse(): void;
   /** AudioPlaybackStatusChanged con canPlaybackAudio = false: hace falta un gesto. */
   alNecesitarGesto(): void;
+  /** Entra o sale alguien de la party. `otros`: participantes remotos que quedan. */
+  alCambiarParticipantes(otros: number): void;
 }
 
 const salidasPedidas = new WeakSet<Room>();
@@ -133,15 +80,35 @@ function esSalaLlena(e: unknown): boolean {
   return /full|max.?participants/i.test(e.message);
 }
 
-/** Conecta, comprueba que no sobra (debeCeder), abre micro, startAudio y adjunta el audio remoto. */
+/** Abre el micrófono sin conectar: si el permiso tarda o se deniega, no corre ningún minuto. */
+async function abrirMicro(): Promise<LocalAudioTrack> {
+  try {
+    return await createLocalAudioTrack(); // pide permiso la primera vez
+  } catch (e) {
+    const nombre = e instanceof Error ? e.name : String(e);
+    if (/NotAllowed|NotFound|NotReadable|Permission|Overconstrained/i.test(nombre)) throw new ErrorMicro(nombre);
+    throw e;
+  }
+}
+
+/** Micro, token, conecta, comprueba que no sobra (debeCeder), publica, startAudio y adjunta el audio remoto. */
 export async function entrarParty(
   sala: string,
   datos: DatosAbonado,
   capacidad: number,
   h: ManejadoresParty,
 ): Promise<Room> {
-  const { token, url } = await pedirToken(sala, datos);
+  const micro = await abrirMicro();
+  let token: string;
+  let url: string;
+  try {
+    ({ token, url } = await pedirToken(sala, datos));
+  } catch (e) {
+    micro.stop();
+    throw e;
+  }
   const room = new Room({ adaptiveStream: true, dynacast: true });
+  const avisarParticipantes = () => h.alCambiarParticipantes(room.remoteParticipants.size);
 
   room
     .on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
@@ -151,11 +118,14 @@ export async function entrarParty(
       track.detach().forEach((el) => el.remove());
     })
     .on(RoomEvent.ActiveSpeakersChanged, (hablantes) => h.alCambiarHablantes(hablantes.map((p) => p.identity)))
+    .on(RoomEvent.ParticipantConnected, avisarParticipantes)
+    .on(RoomEvent.ParticipantDisconnected, avisarParticipantes)
     .on(RoomEvent.AudioPlaybackStatusChanged, () => {
       if (!room.canPlaybackAudio) h.alNecesitarGesto();
     })
     .on(RoomEvent.Disconnected, (motivo?: DisconnectReason) => {
       vaciarAudio();
+      micro.stop();
       if (!salidasPedidas.has(room)) {
         console.info("Party cortada", motivo);
         h.alCortarse();
@@ -165,6 +135,7 @@ export async function entrarParty(
   try {
     await room.connect(url, token);
   } catch (e) {
+    micro.stop();
     if (esSalaLlena(e)) throw new ErrorSalaLlena();
     throw e;
   }
@@ -180,22 +151,29 @@ export async function entrarParty(
   }
 
   try {
-    await room.localParticipant.setMicrophoneEnabled(true); // pide permiso la primera vez
+    await room.localParticipant.publishTrack(micro);
   } catch (e) {
     await salirParty(room);
-    const nombre = e instanceof Error ? e.name : String(e);
-    if (/NotAllowed|NotFound|NotReadable|Permission|Overconstrained/i.test(nombre)) throw new ErrorMicro(nombre);
     throw e;
   }
 
   await room.startAudio().catch(() => h.alNecesitarGesto());
   if (!room.canPlaybackAudio) h.alNecesitarGesto();
+  avisarParticipantes();
   return room;
+}
+
+/**
+ * Publica si estoy hablando como atributo del participante: /api/tablero lo lee con listParticipants
+ * y así las demás líneas ven la lámpara sin conectarse a esta sala.
+ */
+export async function publicarHablando(room: Room, hablando: boolean): Promise<void> {
+  await room.localParticipant.setAttributes({ hablando: hablando ? "1" : "0" });
 }
 
 /** Desconecta y quita todos los <audio> adjuntados. Idempotente. */
 export async function salirParty(room: Room): Promise<void> {
   salidasPedidas.add(room);
   vaciarAudio();
-  await room.disconnect().catch(() => undefined);
+  await room.disconnect().catch(() => undefined); // también para y libera el micrófono
 }

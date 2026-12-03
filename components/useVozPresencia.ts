@@ -5,27 +5,23 @@ import { COLORES_CABLE, LINEAS } from "@/config/lineas";
 import { aplicarMensaje } from "@/lib/centralita";
 import { crearLimitador, decidirEnvio } from "@/lib/hablando";
 import {
-  conectarCentralita,
-  entrarParty,
-  publicar,
-  publicarA,
-  salirParty,
-  type DatosAbonado,
-} from "@/lib/party";
-import {
-  completarAbonados,
-  estadoVacio,
-  marcarHablantes,
-  mismoEstado,
-  quitarAbonado,
-  reconciliar,
-  type Directorio,
-} from "@/lib/presencia";
+  alActividad,
+  alCambiarOtros,
+  COMPROBAR_INACTIVIDAD_MS,
+  crearVigilancia,
+  motivoCorte,
+  type Vigilancia,
+} from "@/lib/inactividad";
+import { entrarParty, publicarHablando, salirParty, type DatosAbonado } from "@/lib/party";
+import { completarAbonados, estadoVacio, marcarHablantes, mismoEstado, reconciliar } from "@/lib/presencia";
 import { crearSesionVoz, type EventoSesion, type SesionVoz } from "@/lib/sesionVoz";
 import type { EstadoTablero, EventosTablero, LineaId, MensajeCentralita, ResultadoEnchufe } from "@/lib/tipos";
 
 // Pegamento React entre el Tablero y LiveKit: mantiene el EstadoTablero de todas las líneas
-// (sala centralita + sondeo de /api/tablero) y entra o sale de la party al enchufar o desenchufar.
+// y entra o sale de la party al enchufar o desenchufar.
+//
+// Minutos de LiveKit: la única conexión es la de la party, y solo mientras el cable está enchufado.
+// El resto del tablero se lee en el servidor (/api/tablero con listParticipants), sin conectarse.
 
 export interface VozPresencia {
   estado: EstadoTablero;
@@ -34,10 +30,9 @@ export interface VozPresencia {
   desbloquearAudio(): void;
 }
 
-const SONDEO_MS = 5000;
-const REINTENTO_CENTRALITA_MS = 15000;
-const GRACIA_MS = 4000; // un mensaje reciente manda sobre la instantánea durante este tiempo
-const IDS_LINEA = new Set(LINEAS.map((l) => l.id));
+const SONDEO_MS = 2000;
+const GRACIA_MS = 4000; // un cambio propio reciente manda sobre la instantánea durante este tiempo
+const SIN_RECIENTES: Record<string, number> = {};
 
 export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
   const [estado, setEstado] = useState<EstadoTablero>(() => estadoVacio(LINEAS));
@@ -54,54 +49,65 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
     if (!identity) return;
     const yoDatos: DatosAbonado = { identity, nombre, colorCable };
     let vivo = true;
-    let centralita: Room | null = null;
-    let directorio: Directorio = {};
-    const recientes: Record<string, number> = {};
     let limitador = crearLimitador();
     let temporizadorHablando: ReturnType<typeof setTimeout> | null = null;
-    let reintento: ReturnType<typeof setTimeout> | null = null;
+    let vigilancia: Vigilancia | null = null; // solo mientras hay party
 
     /** Aplica un cambio al estado y solo repinta si el contenido cambia. */
     const actualizar = (cambio: (e: EstadoTablero) => EstadoTablero) => {
       if (!vivo) return;
-      const nuevo = completarAbonados(cambio(estadoRef.current), directorio, COLORES_CABLE);
+      const nuevo = completarAbonados(cambio(estadoRef.current), {}, COLORES_CABLE);
       if (mismoEstado(nuevo, estadoRef.current)) return;
       estadoRef.current = nuevo;
       setEstado(nuevo);
     };
 
-    const enviar = (m: MensajeCentralita) => {
-      if (centralita) publicar(centralita, m).catch(() => undefined); // el sondeo corrige lo que se pierda
-    };
+    /** Cambio propio: se aplica en local al momento; el sondeo lo confirma. */
+    const aplicarPropio = (m: MensajeCentralita) => actualizar((e) => aplicarMensaje(e, m));
 
-    /** Propio: aplicar en local (DataReceived no entrega los mensajes propios) y anunciar. */
-    const anunciar = (m: MensajeCentralita) => {
-      actualizar((e) => aplicarMensaje(e, m));
-      enviar(m);
-    };
-
-    // --- Quién habla: solo cambios, como mucho uno cada 250 ms ---
-    const enviarHablando = (valor: boolean, linea: LineaId) => {
+    // --- Quién habla: solo cambios, como mucho uno cada 250 ms, como atributo de la party ---
+    const enviarHablando = (valor: boolean, room: Room) => {
       const r = decidirEnvio(limitador, valor, Date.now());
       limitador = r.limitador;
-      if (r.enviar) enviar({ tipo: "hablando", abonado: identity, linea, hablando: valor });
+      if (r.enviar) publicarHablando(room, valor).catch(() => undefined);
       if (temporizadorHablando) clearTimeout(temporizadorHablando);
       temporizadorHablando = null;
       if (r.reintentarEn !== null) {
         temporizadorHablando = setTimeout(() => {
           const pendiente = limitador.pendiente;
-          if (pendiente !== null) enviarHablando(pendiente, linea);
+          if (pendiente !== null && partyRef.current === room) enviarHablando(pendiente, room);
         }, r.reintentarEn);
+      }
+    };
+
+    // --- Sondeo de /api/tablero: la presencia de todas las líneas ---
+    const sondear = async () => {
+      try {
+        const r = await fetch("/api/tablero", { cache: "no-store" });
+        if (!r.ok || !vivo) return;
+        const { tablero } = (await r.json()) as { tablero: EstadoTablero };
+        actualizar((local) =>
+          reconciliar({
+            local,
+            instantanea: tablero,
+            yo: { identity, linea: sesion.lineaActual(), nombre, colorCable },
+            recientes: SIN_RECIENTES,
+            ahora: Date.now(),
+            graciaMs: GRACIA_MS,
+          }),
+        );
+      } catch {
+        /* sin red: se reintenta en el siguiente ciclo */
       }
     };
 
     // --- Sesión de voz ---
     const alEvento = (e: EventoSesion) => {
-      if (e.tipo === "conectado") {
-        anunciar({ tipo: "enchufar", abonado: identity, linea: e.linea });
-      } else {
-        limitador = crearLimitador();
-        anunciar({ tipo: "desenchufar", abonado: identity, linea: e.linea });
+      limitador = crearLimitador();
+      if (e.tipo === "conectado") aplicarPropio({ tipo: "enchufar", abonado: identity, linea: e.linea });
+      else {
+        vigilancia = null;
+        aplicarPropio({ tipo: "desenchufar", abonado: identity, linea: e.linea });
       }
     };
 
@@ -112,7 +118,8 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
           const room = await entrarParty(linea.sala, yoDatos, linea.capacidad, {
             alCambiarHablantes: (ids) => {
               actualizar((e) => marcarHablantes(e, linea.id, ids));
-              enviarHablando(ids.includes(identity), linea.id);
+              if (ids.length > 0 && vigilancia) vigilancia = alActividad(vigilancia, Date.now());
+              enviarHablando(ids.includes(identity), room);
             },
             alCortarse: () => {
               if (partyRef.current === room) partyRef.current = null;
@@ -121,8 +128,14 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
             alNecesitarGesto: () => {
               necesitaGesto.current = true;
             },
+            alCambiarParticipantes: (otros) => {
+              const ahora = Date.now();
+              vigilancia = vigilancia ? alCambiarOtros(vigilancia, otros, ahora) : crearVigilancia(ahora, otros);
+              void sondear(); // quien entra o sale de mi party se ve al momento
+            },
           });
           partyRef.current = room;
+          vigilancia = crearVigilancia(Date.now(), room.remoteParticipants.size);
           return {
             salir: async () => {
               if (partyRef.current === room) partyRef.current = null;
@@ -135,84 +148,45 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
     );
     sesionRef.current = sesion;
 
-    // --- Sala centralita (datos) ---
-    const conectar = async () => {
-      try {
-        const room = await conectarCentralita(yoDatos, {
-          alMensaje: (m, remitente) => {
-            if (m.tipo !== "enchufar" && m.tipo !== "desenchufar" && m.tipo !== "hablando") return;
-            // Cada abonado solo habla por sí mismo, y solo de líneas que existen.
-            if (m.abonado === identity || (remitente && remitente !== m.abonado) || !IDS_LINEA.has(m.linea)) return;
-            recientes[m.abonado] = Date.now();
-            actualizar((e) => aplicarMensaje(e, m));
-          },
-          alCambiarDirectorio: (dir) => {
-            directorio = dir;
-            actualizar((e) => e);
-          },
-          alEntrarParticipante: (id) => {
-            // Quien acaba de entrar ve al momento dónde estoy, sin esperar al sondeo.
-            const linea = sesion.lineaActual();
-            if (linea && centralita) {
-              publicarA(centralita, { tipo: "enchufar", abonado: identity, linea }, id).catch(() => undefined);
-            }
-          },
-          alSalirParticipante: (id) => actualizar((e) => quitarAbonado(e, id)),
-        });
-        if (!vivo) {
-          await room.disconnect();
-          return;
-        }
-        centralita = room;
-        room.on("disconnected", () => {
-          if (centralita === room) centralita = null;
-          if (vivo) reintento = setTimeout(conectar, REINTENTO_CENTRALITA_MS);
-        });
-      } catch {
-        // Sin centralita la voz sigue funcionando y el sondeo mantiene el tablero al día.
-        if (vivo) reintento = setTimeout(conectar, REINTENTO_CENTRALITA_MS);
-      }
-    };
-    void conectar();
-
-    // --- Sondeo de /api/tablero (red de seguridad) ---
-    const sondear = async () => {
-      try {
-        const r = await fetch("/api/tablero", { cache: "no-store" });
-        if (!r.ok) return;
-        const { tablero } = (await r.json()) as { tablero: EstadoTablero };
-        actualizar((local) =>
-          reconciliar({
-            local,
-            instantanea: tablero,
-            yo: { identity, linea: sesion.lineaActual(), nombre, colorCable },
-            recientes,
-            ahora: Date.now(),
-            graciaMs: GRACIA_MS,
-          }),
-        );
-      } catch {
-        /* sin red: se reintenta en el siguiente ciclo */
-      }
-    };
     void sondear();
     const sondeo = setInterval(sondear, SONDEO_MS);
 
-    // --- Cierre: las dos salas gastan minutos aunque no haya nadie hablando ---
-    const cerrarTodo = () => {
-      void sesion.cerrar();
-      void centralita?.disconnect();
+    // --- Auto-desconexión: solo en la party o sin actividad (ver lib/inactividad.ts) ---
+    const marcarActividad = () => {
+      if (vigilancia) vigilancia = alActividad(vigilancia, Date.now());
     };
-    window.addEventListener("beforeunload", cerrarTodo);
+    window.addEventListener("pointerdown", marcarActividad);
+    window.addEventListener("keydown", marcarActividad);
+    const vigilante = setInterval(() => {
+      if (!vigilancia || !sesion.lineaActual()) return;
+      const motivo = motivoCorte(vigilancia, Date.now());
+      if (!motivo) return;
+      console.info("Desenchufado automático:", motivo);
+      vigilancia = null;
+      void sesion.desenchufar(); // el Tablero ve que ya no estoy en la línea y devuelve el cable
+    }, COMPROBAR_INACTIVIDAD_MS);
+
+    // --- Cierre ---
+    // Al cerrar o recargar, la cola de la sesión no llega a ejecutarse: se corta la party directamente.
+    // (livekit-client también desconecta en pagehide/beforeunload con disconnectOnPageLeave.)
+    const alSalirDePagina = () => {
+      const room = partyRef.current;
+      if (room) void salirParty(room);
+      void sesion.cerrar();
+    };
+    window.addEventListener("pagehide", alSalirDePagina);
+    window.addEventListener("beforeunload", alSalirDePagina);
 
     return () => {
       vivo = false;
-      window.removeEventListener("beforeunload", cerrarTodo);
+      window.removeEventListener("pagehide", alSalirDePagina);
+      window.removeEventListener("beforeunload", alSalirDePagina);
+      window.removeEventListener("pointerdown", marcarActividad);
+      window.removeEventListener("keydown", marcarActividad);
       clearInterval(sondeo);
-      if (reintento) clearTimeout(reintento);
+      clearInterval(vigilante);
       if (temporizadorHablando) clearTimeout(temporizadorHablando);
-      cerrarTodo();
-      centralita = null;
+      alSalirDePagina(); // desmontar: misma limpieza
       if (sesionRef.current === sesion) sesionRef.current = null;
     };
   }, [identity, nombre, colorCable]);

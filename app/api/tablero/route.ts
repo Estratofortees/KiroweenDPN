@@ -5,7 +5,8 @@ import type { Abonado, EstadoTablero } from "@/lib/tipos";
 
 export const dynamic = "force-dynamic";
 
-// Red de seguridad: el cliente consulta cada 5 s para corregir mensajes perdidos.
+// Presencia de todo el tablero, leída en el servidor: el navegador no se conecta a ninguna sala
+// para pintar el panel (LiveKit cobra por minuto conectado). El cliente consulta cada 2 s.
 export async function GET() {
   const cfg = configLiveKit();
   if (!cfg) return NextResponse.json({ error: "Servidor sin configurar" }, { status: 500 });
@@ -22,10 +23,10 @@ export async function GET() {
         nombre: p.name || p.identity,
         colorCable: p.attributes?.colorCable ?? "",
         lineaActual: linea.id,
-        hablando: false, // listParticipants no lo da; llega por el mensaje "hablando"
+        hablando: p.attributes?.hablando === "1", // lo publica cada abonado con setAttributes
         silenciado: false,
       }));
-      return [linea.id, { abonados, alguienHabla: false }] as const;
+      return [linea.id, { abonados, alguienHabla: abonados.some((a) => a.hablando) }] as const;
     }),
   );
   const tablero: EstadoTablero = { lineas: Object.fromEntries(porLinea) };

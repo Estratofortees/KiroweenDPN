@@ -68,8 +68,14 @@
   transform: translateY(1px);
   filter: brightness(0.92);
 }
+/* El campo de nombre no lleva recuadro de foco: solo se ve el cursor. Los <input> de texto casan
+   con :focus-visible también al hacer clic (Chrome y Safari), así que se anula en todos los estados. */
+.tarjeta-campo:focus,
+.tarjeta-campo:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 /* Foco solo con teclado: contorno de 2 px en latón claro, separado 2 px, radio 4. */
-.tarjeta-campo:focus-visible,
 .tarjeta-boton:focus-visible,
 .selector-color-disparador:focus-visible,
 .selector-color-opcion:focus-visible {

@@ -73,7 +73,8 @@ export interface EntradaReconciliar {
  * Une el estado local con la instantánea de /api/tablero.
  * - Mi línea la decide la sesión de voz, no la instantánea (que puede ir retrasada).
  * - Los demás: manda la instantánea, salvo quien ha enviado un mensaje hace menos de `graciaMs`.
- * - Quién habla se conserva del estado local (la instantánea no lo sabe).
+ * - Quién habla: en mi línea, el estado local (ActiveSpeakersChanged, en tiempo real);
+ *   en las demás, la instantánea (atributo "hablando" de cada participante).
  */
 export function reconciliar({ local, instantanea, yo, recientes, ahora, graciaMs }: EntradaReconciliar): EstadoTablero {
   const reciente = (id: string) => ahora - (recientes[id] ?? -Infinity) < graciaMs;
@@ -100,7 +101,7 @@ export function reconciliar({ local, instantanea, yo, recientes, ahora, graciaMs
       resultado.push({
         ...a,
         colorCable: a.colorCable || previo?.colorCable || "",
-        hablando: previo?.hablando ?? false,
+        hablando: id === yo.linea ? previo?.hablando ?? false : a.hablando,
       });
     }
     // 3. Yo, donde diga la sesión.
