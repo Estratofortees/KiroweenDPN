@@ -115,7 +115,7 @@ export default function SelectorColor({ valor, onChange }: Props) {
             <path d="M0 8 L7 0.5 L14 8" fill="var(--papel)" stroke="var(--laton-base)" strokeWidth={1} />
           </svg>
           <p className="selector-color-titulo" aria-hidden="true">
-            Elige el color de tu cable
+            Choose your colour
           </p>
           <div role="radiogroup" aria-label="Color del cable" className="selector-color-opciones">
             {OPCIONES.map((o, i) => (
