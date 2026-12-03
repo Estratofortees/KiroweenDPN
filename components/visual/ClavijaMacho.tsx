@@ -9,8 +9,6 @@ interface Props {
   y: number;
   /** De lado (imagen, en la repisa o colgando de la mano) o de frente (dibujada en código). */
   vista: "lateral" | "frontal";
-  /** Halo ámbar de ayuda: solo con el cable de pie en la repisa. */
-  halo?: boolean;
   /** Se está arrastrando: la sombra de la vista frontal se separa más. */
   arrastrando?: boolean;
 }
@@ -19,13 +17,31 @@ interface Props {
 const HALO = { cx: 812, cy: 606, r: 38 } as const;
 
 /**
+ * Halo ámbar de la clavija en la repisa. Solo se pasa hasta el primer enchufe de la sesión; `visible`
+ * baja a false al coger el cable y el halo se apaga con el fundido de .ayuda-brillo (400 ms).
+ */
+export function HaloAyuda({ visible }: { visible: boolean }) {
+  const id = `macho-halo-${useId().replace(/:/g, "")}`;
+  return (
+    <g aria-hidden="true" pointerEvents="none" className="ayuda-brillo" data-visible={visible || undefined}>
+      <defs>
+        <radialGradient id={id} cx="50%" cy="50%" r="50%">
+          <stop offset="0.3" style={{ stopColor: "var(--luz-halo)" }} />
+          <stop offset="1" style={{ stopColor: "var(--luz-ambar)", stopOpacity: 0 }} />
+        </radialGradient>
+      </defs>
+      <circle cx={HALO.cx} cy={HALO.cy} r={HALO.r} fill={`url(#${id})`} />
+    </g>
+  );
+}
+
+/**
  * Clavija macho del cable propio. De lado es clavija-macho.png (sin cordón: el cable empalma al
  * final del muelle); de frente es un casquillo redondo en código. Solo aspecto.
  */
-export default function ClavijaMacho({ x, y, vista, halo = false, arrastrando = false }: Props) {
+export default function ClavijaMacho({ x, y, vista, arrastrando = false }: Props) {
   const uid = useId().replace(/:/g, "");
   const laton = `macho-laton-${uid}`;
-  const idHalo = `macho-halo-${uid}`;
   const sombra = arrastrando ? "translate(6 12)" : "translate(2 4)";
   return (
     <g aria-hidden="true" pointerEvents="none" data-vista={vista}>
@@ -35,12 +51,7 @@ export default function ClavijaMacho({ x, y, vista, halo = false, arrastrando = 
           <stop offset="0.45" style={{ stopColor: "var(--laton-claro)" }} />
           <stop offset="1" style={{ stopColor: "var(--laton-oscuro)" }} />
         </linearGradient>
-        <radialGradient id={idHalo} cx="50%" cy="50%" r="50%">
-          <stop offset="0.3" style={{ stopColor: "var(--luz-halo)" }} />
-          <stop offset="1" style={{ stopColor: "var(--luz-ambar)", stopOpacity: 0 }} />
-        </radialGradient>
       </defs>
-      {halo && <circle cx={HALO.cx} cy={HALO.cy} r={HALO.r} fill={`url(#${idHalo})`} />}
       {vista === "lateral" ? (
         <image
           href="/figma/clavija-macho.webp"

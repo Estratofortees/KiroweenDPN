@@ -14,9 +14,9 @@ export const IMAGENES_TABLERO = [
   "/figma/placa/vacia.webp",
   "/figma/reloj/esfera.webp",
   "/figma/reloj/cristal.webp",
-  "/figma/interruptor/abierto.webp",
   "/figma/pasacables/labio.webp",
-  "/figma/tarjeta-mini/papel.webp",
+  "/figma/texturas/nogal.webp",
+  "/figma/texturas/grano.png",
   "/figma/texturas/trenzado.webp",
 ] as const;
 

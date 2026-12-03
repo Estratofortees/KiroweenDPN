@@ -54,43 +54,6 @@ body {
   white-space: nowrap;
   border: 0;
 }
-/* Repisa: textos de la tarjeta mini (columna desde (158, 685), separación 4 px). */
-.mini-tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
-}
-.mini-tarjeta-etiqueta {
-  font-family: var(--fuente-texto);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--tinta-suave);
-}
-.mini-tarjeta-nombre {
-  max-width: 202px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--fuente-tarjeta);
-  font-size: 20px;
-  color: var(--tinta);
-}
-.mini-tarjeta-cable {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--fuente-texto);
-  font-size: 11px;
-  color: var(--tinta-suave);
-}
-.mini-tarjeta-muestra {
-  width: 18px;
-  height: 6px;
-  border-radius: 3px;
-}
 /* Repisa: indicación central (centrada en x = 640, columna desde y = 679, separación 6 px). */
 .indicacion {
   display: flex;
@@ -104,13 +67,15 @@ body {
   font-style: italic;
   font-weight: 400;
   font-size: 19px;
-  color: var(--papel);
+  /* Texto grabado en la madera: dorado viejo con un filo oscuro de 1 px debajo, sin fondo. */
+  color: var(--dorado-viejo);
+  text-shadow: var(--grabado-sombra);
 }
 .indicacion-ayuda {
   font-family: var(--fuente-texto);
   font-size: 11px;
-  color: var(--texto-suave);
-  opacity: 0.8;
+  color: var(--laton-apagado);
+  text-shadow: var(--grabado-sombra);
 }
 .indicacion-personas {
   display: flex;
@@ -160,4 +125,28 @@ body {
 }
 .ocupacion[data-hablando] {
   fill: var(--luz-ambar);
+}
+
+/* Brillo de ayuda de la clavija en la repisa: solo hasta el primer enchufe de la sesión. Se apaga con un
+   fundido de 400 ms al empezar a arrastrar o al enchufar. */
+.ayuda-brillo {
+  opacity: 0;
+  transition: opacity var(--duracion-brillo-ayuda) ease-out;
+}
+.ayuda-brillo[data-visible] {
+  opacity: 1;
+}
+/* Interruptor de ambiente: el botón se desliza y el piloto se enciende con un fundido corto. */
+.interruptor-boton {
+  transition: transform var(--duracion-interruptor) ease-out;
+}
+.interruptor-piloto {
+  transition: opacity var(--duracion-interruptor) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ayuda-brillo,
+  .interruptor-boton,
+  .interruptor-piloto {
+    transition: none;
+  }
 }

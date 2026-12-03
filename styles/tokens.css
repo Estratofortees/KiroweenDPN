@@ -112,6 +112,22 @@
   --amplitud-balanceo: 1.5px;
   --duracion-piloto: 300ms;
 
+  /* Repisa, soporte y tarjeta envejecidos */
+  --nogal-textura: url(/figma/texturas/nogal.webp);
+  --grano-textura: url(/figma/texturas/grano.png);
+  --papel-centro: #ebe0c4;
+  --papel-borde: #d8c69e;
+  --tinta-calida: #2a1f17;
+  --tinta-calida-suave: #5a4a3a;
+  --granate-desvaido: #85404a;
+  --dorado-viejo: #d9c08a;
+  --laton-apagado: #a38c5a;
+  --laton-patina: #3e3418; /* verdín oscuro en los huecos del latón viejo */
+  --laton-gastado: #e6cf92; /* brillo en los cantos */
+  --baquelita: #1b1410;
+  --grabado-sombra: 0 1px 0 rgba(0, 0, 0, 0.75);
+  --duracion-brillo-ayuda: 400ms;
+  --duracion-interruptor: 180ms;
   /* Alias provisionales: se retiran cuando ningún componente los use */
   --color-nogal: var(--madera-oscura);
   --color-laton: var(--laton-base);

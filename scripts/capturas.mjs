@@ -1,0 +1,22 @@
+// Capturas de la portada y del tablero (antes y después del primer enchufe). Uso: node scripts/capturas.mjs <prefijo>
+import { chromium } from "@playwright/test";
+const pref = process.argv[2] ?? "captura";
+const base = process.env.BASE ?? "http://localhost:3100";
+const b = await chromium.launch({ channel: "chrome" });
+const page = await b.newPage({ viewport: { width: 1280, height: 800 } });
+await page.addInitScript(() => { window.__centralitaPrueba = {}; });
+await page.goto(base);
+await page.getByLabel("Nombre del abonado").fill("Inés");
+await page.waitForTimeout(800);
+await page.screenshot({ path: `docs/capturas/${pref}-1-portada.png` });
+await page.keyboard.press("Enter");
+await page.locator("svg.tablero").waitFor();
+await page.waitForTimeout(1200);
+await page.screenshot({ path: `docs/capturas/${pref}-2-tablero-antes.png` });
+const k = (p) => p;
+await page.mouse.move(812, 600); await page.mouse.down();
+await page.mouse.move(310, 281, { steps: 12 }); await page.mouse.up();
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `docs/capturas/${pref}-3-tablero-despues.png` });
+console.log("flag:", await page.evaluate(() => JSON.stringify({ ...sessionStorage })));
+await b.close();

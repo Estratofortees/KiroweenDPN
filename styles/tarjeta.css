@@ -215,3 +215,185 @@
     animation: none;
   }
 }
+
+/* ---------- Tarjeta de abonado en papel envejecido (components/visual/TarjetaPapel.tsx) ---------- */
+/* Capas, de arriba a abajo: grano, dos manchas muy tenues, desgaste de dos esquinas, viñeta y papel. */
+.tarjeta-papel {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 2px;
+  color: var(--tinta-calida);
+  background-color: var(--papel-centro);
+  background-image:
+    var(--grano-textura),
+    radial-gradient(ellipse 34% 22% at 78% 64%, rgba(140, 100, 45, 0.1), transparent 70%),
+    radial-gradient(ellipse 22% 16% at 18% 88%, rgba(120, 85, 40, 0.07), transparent 70%),
+    radial-gradient(circle at 100% 100%, rgba(110, 80, 40, 0.38) 0 3px, rgba(110, 80, 40, 0.14) 7px, transparent 15px),
+    radial-gradient(circle at 0% 100%, rgba(110, 80, 40, 0.2) 0 2px, transparent 9px),
+    radial-gradient(ellipse at 50% 48%, var(--papel-centro) 52%, var(--papel-borde) 100%);
+  background-size: 128px 128px, auto, auto, auto, auto, auto;
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 90, 50, 0.22),
+    inset 0 0 14px rgba(120, 90, 50, 0.18),
+    1px 3px 6px rgba(0, 0, 0, 0.5);
+}
+.tarjeta-papel--completa {
+  position: absolute;
+  left: 410px;
+  top: 249px;
+  width: 460px;
+  height: 352px;
+  pointer-events: none;
+}
+.papel-agujero {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 55%, #0d0805 55%, #1d130b 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(110, 80, 40, 0.35),
+    0 1px 0 rgba(255, 245, 220, 0.5);
+}
+.papel-cabecera {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 25px;
+  height: 28px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid rgba(176, 132, 58, 0.75);
+}
+.papel-etiqueta {
+  font-family: var(--fuente-texto);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tinta-calida-suave);
+}
+.papel-numero {
+  font-family: var(--fuente-tarjeta);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--granate-desvaido);
+  opacity: 0.88;
+}
+.papel-numero-grande {
+  font-size: 15px;
+}
+.papel-titulo {
+  position: absolute;
+  left: 34px;
+  top: 71px;
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 42px;
+  color: var(--tinta-calida);
+}
+.papel-etiqueta-campo {
+  position: absolute;
+  left: 34px;
+  top: 135px;
+  margin: 0;
+}
+.papel-linea-nombre {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 189px;
+  border-bottom: 2px dotted var(--tinta-calida);
+}
+.papel-pie {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 311px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--fuente-texto);
+  font-size: 12px;
+  color: var(--tinta-calida-suave);
+}
+/* Versión reducida de la repisa: 230×75 dentro de un foreignObject. */
+.tarjeta-papel--mini {
+  width: 230px;
+  height: 75px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  background-image:
+    var(--grano-textura),
+    radial-gradient(ellipse 40% 36% at 80% 70%, rgba(140, 100, 45, 0.1), transparent 70%),
+    radial-gradient(circle at 100% 0%, rgba(110, 80, 40, 0.3) 0 2px, transparent 8px),
+    radial-gradient(ellipse at 50% 48%, var(--papel-centro) 50%, var(--papel-borde) 100%);
+  background-size: 128px 128px, auto, auto, auto;
+}
+.papel-nombre-mini {
+  max-width: 202px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fuente-tarjeta);
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--tinta-calida);
+}
+.papel-cable-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  color: var(--tinta-calida-suave);
+}
+.papel-muestra-mini {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* ---------- Soporte de la tarjeta en la portada: tabla de nogal con veta, bisel y sombra interior ---------- */
+.soporte-tarjeta {
+  position: absolute;
+  left: 348px;
+  top: 203px;
+  width: 584px;
+  height: 444px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  background-color: #2a1a10;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.38)), var(--nogal-textura);
+  background-size: cover, 1100px auto;
+  background-position: 0 0, 30% 40%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 160, 0.28), /* bisel: canto iluminado arriba */
+    inset 1px 0 0 rgba(255, 220, 160, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6), /* bisel: canto en sombra abajo */
+    inset 0 0 0 3px rgba(0, 0, 0, 0.18),
+    inset 0 14px 22px -6px rgba(0, 0, 0, 0.65), /* sombra interior arriba */
+    inset 0 -10px 18px -8px rgba(0, 0, 0, 0.5),
+    3px 8px 16px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+/* Esquinas de latón con tornillo, 28×28. Las cuatro son la misma pieza girada con scale(). */
+.soporte-esquina {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+}
+.soporte-esquina--ai { left: 3px; top: 3px; }
+.soporte-esquina--ad { right: 3px; top: 3px; transform: scaleX(-1); }
+.soporte-esquina--bi { left: 3px; bottom: 3px; transform: scaleY(-1); }
+.soporte-esquina--bd { right: 3px; bottom: 3px; transform: scale(-1, -1); }

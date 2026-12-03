@@ -21,6 +21,7 @@ import {
   type AccionEnchufe,
   type EstadoEnchufe,
 } from "@/lib/resultadoEnchufe";
+import { marcarYaEnchufo, yaEnchufoAlgunaVez } from "@/lib/primerEnchufe";
 import { manejarSuelta } from "@/lib/suelta";
 import type { EstadoTablero, EventosTablero, LineaId, Punto, ResultadoEnchufe } from "@/lib/tipos";
 import Cable, { tonoDeColor } from "./Cable";
@@ -29,7 +30,7 @@ import Clavija from "./Clavija";
 import InterruptorAmbiente from "./InterruptorAmbiente";
 import Reloj from "./Reloj";
 import useReducedMotion from "./useReducedMotion";
-import ClavijaMacho, { MACHO } from "./visual/ClavijaMacho";
+import ClavijaMacho, { HaloAyuda, MACHO } from "./visual/ClavijaMacho";
 import Contadores from "./visual/Contadores";
 import Repisa, { LabioPasacables, type PersonaLinea } from "./visual/Repisa";
 import Rejilla from "./visual/Rejilla";
@@ -114,6 +115,16 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   const enchufeRef = useRef<EstadoEnchufe>(ENCHUFE_INICIAL);
   const [enchufe, setEnchufe] = useState<EstadoEnchufe>(ENCHUFE_INICIAL);
   const lineaActual = enchufe.linea;
+  // Brillo de ayuda de la clavija en la repisa: solo hasta el primer enchufe correcto de la sesión.
+  // El Tablero solo se monta en el cliente (tras la tarjeta), así que se puede leer sessionStorage al empezar.
+  const [yaEnchufo, setYaEnchufo] = useState(yaEnchufoAlgunaVez);
+  // Tras el primer enchufe el brillo sigue montado lo justo para apagarse con el fundido de 400 ms.
+  const [brilloMontado, setBrilloMontado] = useState(!yaEnchufo);
+  useEffect(() => {
+    if (!yaEnchufo) return;
+    const t = setTimeout(() => setBrilloMontado(false), 500);
+    return () => clearTimeout(t);
+  }, [yaEnchufo]);
   /** Línea cuya lámpara parpadea «comunica» ahora mismo. */
   const [comunica, setComunica] = useState<LineaId | null>(null);
   const temporizadorComunica = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -224,6 +235,10 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
     promesa
       .catch((): ResultadoEnchufe => ({ ok: false, motivo: "conexion" }))
       .then((resultado) => {
+        if (resultado.ok) {
+          marcarYaEnchufo();
+          if (montado.current) setYaEnchufo(true);
+        }
         if (montado.current) despachar({ tipo: "resultado", intento, linea, resultado });
       });
   }
@@ -438,7 +453,8 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
           numero={NUMERO_ABONADO}
           colorCable={colorCable}
           nombreColor={nombreColor}
-          indicacion={enRepisa ? "Tu cable · arrástralo a una clavija" : undefined}
+          indicacion={!brilloMontado ? undefined : "Tu cable · arrástralo a una clavija"}
+          ayudaVisible={enRepisa && !yaEnchufo}
           lineaConectada={arrastrando ? undefined : nombreLinea}
           personas={personas}
         />
@@ -467,10 +483,11 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
             El cordón pasa por encima de placas, lámparas y clavijas. Solo el propio, sin eventos. */}
         <Cable puntos={puntos} color={colorCable} />
         <LabioPasacables />
+        {brilloMontado && <HaloAyuda visible={enRepisa && !yaEnchufo} />}
         {modo === "repisa" && (
           // La key relanza el «clic» (baja 1,5 px y vuelve) cada vez que encaja tras una vuelta.
           <g key={clic} className={clic > 0 ? "macho-clic" : undefined}>
-            <ClavijaMacho vista="lateral" x={PUNTA_REPOSO.x} y={PUNTA_REPOSO.y} halo />
+            <ClavijaMacho vista="lateral" x={PUNTA_REPOSO.x} y={PUNTA_REPOSO.y} />
           </g>
         )}
         {(modo === "lateral" || modo === "volviendo") && <ClavijaMacho vista="lateral" x={extremo.x} y={extremo.y} />}

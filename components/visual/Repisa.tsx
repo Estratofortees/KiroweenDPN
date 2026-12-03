@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { INDICACION, PASACABLES, TARJETA_MINI } from "./geometriaPuesto";
+import { MarcoPortaTarjetas, RepisaMadera, RielesPortaTarjetas } from "./RepisaMadera";
+import TarjetaPapel from "./TarjetaPapel";
 /** Una persona de la línea en la que estás, para la fila de la indicación central. */
 export interface PersonaLinea {
   identity: string;
@@ -16,8 +18,10 @@ interface Props {
   /** Color CSS del cable y su nombre ("granate"). */
   colorCable: string;
   nombreColor: string;
-  /** Indicación junto a la clavija macho; vacía cuando el cable no está en reposo. */
+  /** Ayuda junto a la clavija macho. Solo se pasa hasta el primer enchufe de la sesión. */
   indicacion?: string;
+  /** El cable está en reposo en la repisa: la ayuda se ve; si no, se apaga con un fundido. */
+  ayudaVisible?: boolean;
   /** Nombre de la línea en la que estás enchufado, o undefined en reposo. */
   lineaConectada?: string;
   /** Personas de esa línea. */
@@ -26,27 +30,21 @@ interface Props {
   children?: ReactNode;
 }
 /**
- * Tarjeta de abonado mini e indicación central de la repisa. La repisa de cuero, la barra de latón y
- * el agujero del pasacables ya están en fondos/tablero.png; el papel es tarjeta-mini/papel.png.
- * Los textos van en un foreignObject para apilarlos en columna como en Figma. El labio va aparte
- * (`LabioPasacables`).
+ * Repisa de madera, portatarjetas con la tarjeta de abonado mini e indicación central. Todo se dibuja en
+ * código encima de tablero-centro.webp (ver RepisaMadera). Los textos van en un foreignObject para apilarlos
+ * en columna. El labio va aparte (`LabioPasacables`).
  */
-export default function Repisa({ nombre, numero, colorCable, nombreColor, indicacion, lineaConectada, personas = [], children }: Props) {
+export default function Repisa({ nombre, numero, colorCable, nombreColor, indicacion, ayudaVisible = false, lineaConectada, personas = [], children }: Props) {
   const t = TARJETA_MINI;
   const c = INDICACION;
   return (
     <g>
-      <image href="/figma/tarjeta-mini/papel.webp" x={t.x - 12} y={t.y - 12} width={254} height={99} aria-hidden="true" />
-      <foreignObject x={t.textoX} y={t.textoY} width={t.x + t.ancho - t.textoX} height={t.y + t.alto - t.textoY} pointerEvents="none">
-        <div className="mini-tarjeta">
-          <span className="mini-tarjeta-etiqueta">{`Abonado Nº ${numero}`}</span>
-          <span className="mini-tarjeta-nombre">{nombre}</span>
-          <span className="mini-tarjeta-cable">
-            <span className="mini-tarjeta-muestra" style={{ background: colorCable }} aria-hidden="true" />
-            {`Cable ${nombreColor}`}
-          </span>
-        </div>
+      <RepisaMadera />
+      <MarcoPortaTarjetas />
+      <foreignObject x={t.x} y={t.y} width={t.ancho} height={t.alto} pointerEvents="none">
+        <TarjetaPapel variante="mini" numero={numero} nombre={nombre} colorCable={colorCable} nombreColor={nombreColor} />
       </foreignObject>
+      <RielesPortaTarjetas />
       <foreignObject x={c.centroX - c.ancho / 2} y={lineaConectada ? c.y : c.yReposo} width={c.ancho} height={c.alto} pointerEvents="none">
         {lineaConectada ? (
           <div className="indicacion">
@@ -71,7 +69,7 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
         )}
       </foreignObject>
       {indicacion && (
-        <text x={838} y={588} dominantBaseline="text-before-edge" fill="var(--luz-ambar)" style={{ fontFamily: "var(--fuente-texto)", fontSize: "12px" }}>
+        <text className="ayuda-brillo" data-visible={ayudaVisible || undefined} x={838} y={588} dominantBaseline="text-before-edge" fill="var(--luz-ambar)" style={{ fontFamily: "var(--fuente-texto)", fontSize: "12px" }}>
           {indicacion}
         </text>
       )}
