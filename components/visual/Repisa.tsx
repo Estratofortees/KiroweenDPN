@@ -58,7 +58,7 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
                 </span>
               ))}
             </span>
-            <span className="indicacion-ayuda">Tira del cable o haz doble clic en la clavija para colgar</span>
+            <span className="indicacion-ayuda">Unplug your cable to disconnect</span>
           </div>
         ) : (
           <div className="indicacion">
