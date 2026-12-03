@@ -372,23 +372,30 @@
   height: 444px;
   box-sizing: border-box;
   border-radius: 5px;
-  background-color: #2a1a10;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.38)), var(--nogal-textura);
-  background-size: cover, 1100px auto;
-  background-position: 0 0, 30% 40%;
+  /* Más oscuro que la mesa para hacer de marco: base #2a1b12, nogal muy apagado y grano de cuero */
+  background-color: var(--vade-base);
+  background-image: var(--grano-textura), linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), var(--nogal-textura);
+  background-size: 128px 128px, auto, 1100px auto;
+  background-position: 0 0, 0 0, 30% 40%;
   box-shadow:
-    inset 0 1px 0 rgba(255, 220, 160, 0.28), /* bisel: canto iluminado arriba */
-    inset 1px 0 0 rgba(255, 220, 160, 0.14),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.6), /* bisel: canto en sombra abajo */
-    inset 0 0 0 3px rgba(0, 0, 0, 0.18),
-    inset 0 14px 22px -6px rgba(0, 0, 0, 0.65), /* sombra interior arriba */
-    inset 0 -10px 18px -8px rgba(0, 0, 0, 0.5),
-    3px 8px 16px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 rgba(255, 220, 160, 0.16), /* bisel: canto iluminado arriba */
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55), /* bisel: canto en sombra abajo */
+    inset 0 14px 22px -6px rgba(0, 0, 0, 0.55), /* sombra interior arriba */
+    0 12px 32px rgba(0, 0, 0, 0.45); /* apoyado sobre la mesa */
   pointer-events: none;
+}
+/* Filete interior de latón, 1 px al 25 %, que separa el vade de la mesa */
+.soporte-tarjeta::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--vade-filete);
+  border-radius: 3px;
 }
 /* Esquinas de latón con tornillo, 28×28. Las cuatro son la misma pieza girada con scale(). */
 .soporte-esquina {
   position: absolute;
+  z-index: 1; /* por encima del filete */
   width: 28px;
   height: 28px;
   overflow: visible;
@@ -397,3 +404,8 @@
 .soporte-esquina--ad { right: 3px; top: 3px; transform: scaleX(-1); }
 .soporte-esquina--bi { left: 3px; bottom: 3px; transform: scaleY(-1); }
 .soporte-esquina--bd { right: 3px; bottom: 3px; transform: scale(-1, -1); }
+
+/* La placa y los rótulos de tarjeta-centro.webp se separan de la mesa más clara con una sombra marcada. */
+.tarjeta-fondo {
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px rgba(18, 10, 4, 0.5));
+}

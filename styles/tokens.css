@@ -126,6 +126,10 @@
   --laton-gastado: #e6cf92; /* brillo en los cantos */
   --baquelita: #1b1410;
   --grabado-sombra: 0 1px 0 rgba(0, 0, 0, 0.75);
+  /* Portada: la mesa es la textura original de nogal, con un 10 % más de luminosidad */
+  --mesa-aclarar: #040201; /* se suma (screen) a la textura: ≈ +10 % de luminosidad sobre #21130a */
+  --vade-base: #2a1b12;
+  --vade-filete: rgba(176, 132, 58, 0.25); /* borde interior fino de latón */
   --duracion-brillo-ayuda: 400ms;
   --duracion-interruptor: 180ms;
   /* Alias provisionales: se retiran cuando ningún componente los use */

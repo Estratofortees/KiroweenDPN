@@ -36,7 +36,16 @@ body {
   overflow: hidden;
   background: url(/figma/fondos/tarjeta-ambiente.webp) center / cover no-repeat;
 }
-
+/* Mesa: la textura original, un 10 % más clara. Una capa de color en 'screen' por debajo del escenario
+   (z-index negativo dentro del contexto de .escena-tarjeta). */
+.escena-tarjeta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mesa-aclarar);
+  mix-blend-mode: screen;
+}
 /* Las piezas SVG dibujan su propio anillo de latón (variante "foco"), que sustituye al del navegador. */
 .clavija:focus,
 .interruptor-ambiente:focus {
