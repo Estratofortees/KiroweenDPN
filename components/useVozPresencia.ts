@@ -71,7 +71,17 @@ export function useVozPresencia(datos: DatosAbonado | null, numero: NumeroAbonad
     };
 
     /** Cambio propio: se aplica en local al momento; el sondeo lo confirma. */
-    const aplicarPropio = (m: MensajeCentralita) => actualizar((e) => aplicarMensaje(e, m));
+    const aplicarPropio = (m: MensajeCentralita) =>
+      actualizar((e) => {
+        const nuevo = aplicarMensaje(e, m);
+        if (m.tipo !== "enchufar") return nuevo;
+        // El mensaje solo trae la identity: se rellenan mi nombre y mi color para no mostrar "ab-xxxx".
+        const lineas: EstadoTablero["lineas"] = {};
+        for (const [id, l] of Object.entries(nuevo.lineas)) {
+          lineas[id] = { ...l, abonados: l.abonados.map((a) => (a.identity === identity ? { ...a, nombre, colorCable } : a)) };
+        }
+        return { lineas };
+      });
 
     // --- Quién habla: solo cambios, como mucho uno cada 250 ms, como atributo de la party ---
     const enviarHablando = (valor: boolean, room: Room) => {
