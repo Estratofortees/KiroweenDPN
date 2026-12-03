@@ -31,9 +31,9 @@ export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColo
       <SoporteTarjeta />
       <TarjetaPapel variante="completa" numero={numero} />
       <form onSubmit={onSubmit}>
-        <h1 className="solo-lectores">Tarjeta de abonado</h1>
+        <h1 className="solo-lectores">Member's Card</h1>
         <label htmlFor="nombre-abonado" className="solo-lectores">
-          Nombre del abonado
+          Member's name
         </label>
         <input
           id="nombre-abonado"
@@ -45,7 +45,7 @@ export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColo
           autoComplete="off"
         />
         <Image className="tarjeta-boton-imagen" src="/figma/boton/recibir-cable.webp" width={416} height={72} alt="" unoptimized draggable={false} />
-        <button type="submit" className="tarjeta-boton" aria-label="Recibir mi cable" />
+        <button type="submit" className="tarjeta-boton" aria-label="Receive my cable" />
         {/* Después del botón: el desplegable se abre encima de él. */}
         {selectorColor}
       </form>

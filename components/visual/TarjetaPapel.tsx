@@ -16,9 +16,9 @@ interface Props {
  * grano, manchas y esquinas gastadas) está en styles/tarjeta.css. En la portada el campo de nombre, la
  * fila de color y el botón son controles reales que se colocan encima, en coordenadas del escenario.
  */
-/** «Nº 03»; mientras no hay número, el hueco de dos cifras para que nada se mueva. */
+/** «No. 03»; mientras no hay número, el hueco de dos cifras para que nada se mueva. */
 function textoNumero(numero: string | null): string {
-  return `Nº ${numero ?? "\u2007\u2007"}`;
+  return `No. ${numero ?? "\u2007\u2007"}`;
 }
 
 export default function TarjetaPapel({ variante, numero, nombre, colorCable, nombreColor }: Props) {
@@ -26,7 +26,7 @@ export default function TarjetaPapel({ variante, numero, nombre, colorCable, nom
     return (
       <div className="tarjeta-papel tarjeta-papel--mini">
         <span className="papel-etiqueta">
-          {"Abonado "}
+          {"Member "}
           <span className="papel-numero">{textoNumero(numero)}</span>
         </span>
         <span className="papel-nombre-mini">{nombre}</span>
@@ -41,17 +41,17 @@ export default function TarjetaPapel({ variante, numero, nombre, colorCable, nom
     <div className="tarjeta-papel tarjeta-papel--completa">
       <span className="papel-agujero" aria-hidden="true" />
       <div className="papel-cabecera" aria-hidden="true">
-        <span className="papel-etiqueta">Compañía de teléfonos</span>
+        <span className="papel-etiqueta">Telephone Company</span>
         <span className="papel-numero papel-numero-grande">{textoNumero(numero)}</span>
       </div>
       <p className="papel-titulo" aria-hidden="true">
-        Tarjeta de abonado
+        Member's Card
       </p>
       <p className="papel-etiqueta papel-etiqueta-campo" aria-hidden="true">
-        Nombre del abonado
+        Member's name
       </p>
       <span className="papel-linea-nombre" aria-hidden="true" />
-      <p className="papel-pie">Sin registro: tu nombre solo dura esta sesión.</p>
+      <p className="papel-pie">No sign-up: your name lasts only this session.</p>
     </div>
   );
 }
