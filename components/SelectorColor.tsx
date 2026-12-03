@@ -105,8 +105,8 @@ export default function SelectorColor({ valor, onChange }: Props) {
       >
         <span className="selector-color-barra" style={{ background: elegido.color }} aria-hidden="true" />
         <span className="selector-color-texto">
-          {`Tu cable será ${elegido.nombre}  ·  `}
-          <span className="selector-color-cambiar">cambiar ▾</span>
+          {`Your cable will be ${elegido.nombre}  ·  `}
+          <span className="selector-color-cambiar">Change colour ▾</span>
         </span>
       </button>
       {abierto && (

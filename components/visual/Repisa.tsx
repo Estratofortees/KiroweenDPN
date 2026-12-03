@@ -48,7 +48,7 @@ export default function Repisa({ nombre, numero, colorCable, nombreColor, indica
       <foreignObject x={c.centroX - c.ancho / 2} y={lineaConectada ? c.y : c.yReposo} width={c.ancho} height={c.alto} pointerEvents="none">
         {lineaConectada ? (
           <div className="indicacion">
-            <span className="indicacion-titulo">{`Conectada a ${lineaConectada}`}</span>
+            <span className="indicacion-titulo">{`Connected to ${lineaConectada}`}</span>
             <span className="indicacion-personas">
               {personas.map((p) => (
                 <span key={p.identity} className="indicacion-persona" data-hablando={p.hablando || undefined}>
