@@ -28,6 +28,7 @@
 
   /* Fondo y cuero (estimados) */
   --fondo-escena: #1a110b;
+  --velo-fondo-sala: rgba(26, 17, 11, 0.55); /* oscurece la foto de fondo del tablero: más alto = más oscuro */
   --velo-escena: rgba(26, 17, 11, 0.72); /* --fondo-escena al 72 %: «Conectando con la centralita…» */
   --cuero: #3a2619;
   --cuero-pespunte: #8a6a3a;
