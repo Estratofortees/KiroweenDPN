@@ -22,3 +22,6 @@ next-env.d.ts
 .DS_Store
 
 # Kiro: la carpeta .kiro NO se ignora (el jurado la revisa)
+# Restos de cada sesión del MCP de Playwright (las capturas .png sí se suben)
+docs/capturas/mcp/*.yml
+docs/capturas/mcp/*.log

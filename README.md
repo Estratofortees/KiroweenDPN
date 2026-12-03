@@ -77,6 +77,7 @@ All the code was generated with Kiro. The `.kiro/` folder documents it:
 - **Steering** (`.kiro/steering/`): product, stack, structure, 1929 style, Figma-to-code rules, the shared contract `lib/tipos.ts` and what we learned about LiveKit in the technical spike.
 - **Specs** (`.kiro/specs/`): `tablero-cable`, `aspecto-centralita` and `voz-y-presencia`, each with requirements, design and tasks.
 - **Hooks** (`.kiro/hooks/`): the Kiro journal, which adds an entry to `docs/kiro-log.md` when each task finishes.
+- **MCP** (`.kiro/settings/mcp.json`): the [Playwright MCP server](https://github.com/microsoft/playwright-mcp), pinned to version 0.0.86 and using the machine's Chrome. Kiro used it to drive the deployed app on Vercel from the chat: it filled in the subscriber card, dragged the cable into socket 01, checked that it joined the LiveKit room, unplugged with Escape and saved the screenshots in `docs/capturas/mcp/`.
 - **Journal:** `docs/kiro-log.md`.
 
 ## Credits
