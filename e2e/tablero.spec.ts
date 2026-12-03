@@ -14,7 +14,7 @@ const AGARRE_REPOSO = { x: 812, y: 600 };
 
 async function entrar(page: Page, nombre = "Inés") {
   await page.goto("/");
-  await page.getByLabel("Nombre del abonado").fill(`  ${nombre}  `);
+  await page.getByLabel("Member's name").fill(`  ${nombre}  `);
   await page.keyboard.press("Enter");
   await expect(page.locator("svg.tablero")).toBeVisible();
 }
@@ -46,12 +46,12 @@ test("la tarjeta recorta el nombre y entra con Enter", async ({ page }) => {
 test("el número de abonado tiene dos cifras y se mantiene en la repisa y al recargar", async ({ page }) => {
   await page.goto("/");
   const numero = page.locator(".papel-numero-grande");
-  await expect(numero).toHaveText(/^Nº \d{2}$/);
+  await expect(numero).toHaveText(/^No\. \d{2}$/);
   const texto = await numero.textContent();
   const n = Number(texto!.slice(3));
   expect(n).toBeGreaterThanOrEqual(1);
   expect(n).toBeLessThanOrEqual(10);
-  await page.getByLabel("Nombre del abonado").fill("Inés");
+  await page.getByLabel("Member's name").fill("Inés");
   await page.keyboard.press("Enter");
   await expect(page.locator(".tarjeta-papel--mini .papel-numero")).toHaveText(texto!);
   await page.reload();
@@ -153,7 +153,7 @@ test("con teclado: Tab recorre, Enter enchufa, Escape desenchufa y el foco es de
   await expect(clavijas).toHaveCount(6);
   await page.keyboard.press("Tab");
   await expect(clavijas.nth(0)).toBeFocused();
-  await expect(clavijas.nth(0)).toHaveAttribute("aria-label", "Tertulia del café, 0 abonados");
+  await expect(clavijas.nth(0)).toHaveAttribute("aria-label", "Tertulia del café, 0 members");
   // El anillo de latón va dentro de clavija/foco.webp.
   await expect(page.locator('[data-linea="L01"] [data-variante="foco"] image')).toHaveAttribute("href", "/figma/clavija/foco.webp");
   await page.keyboard.press("Tab");
@@ -206,7 +206,7 @@ for (const [ancho, alto] of [
 
 test("accesibilidad: decorados ocultos, estado sin depender solo del color y foco visible en la tarjeta", async ({ page }) => {
   await page.goto("/");
-  const campo = page.getByLabel("Nombre del abonado");
+  const campo = page.getByLabel("Member's name");
   await expect(campo).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");

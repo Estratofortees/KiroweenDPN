@@ -25,7 +25,7 @@ async function arrastrar(page: Page, desde: { x: number; y: number }, hasta: { x
 
 async function entrar(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Nombre del abonado").fill("Inés");
+  await page.getByLabel("Member's name").fill("Inés");
   await page.keyboard.press("Enter");
   await expect(page.locator("svg.tablero")).toBeVisible();
 }

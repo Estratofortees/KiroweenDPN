@@ -22,7 +22,7 @@ const LINEAS = ["L01", "L02", "L03", "L04", "L05", "L06"];
 
 async function entrar(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Nombre del abonado").fill("Inés");
+  await page.getByLabel("Member's name").fill("Inés");
   await page.keyboard.press("Enter");
   await expect(page.locator("svg.tablero")).toBeVisible();
 }

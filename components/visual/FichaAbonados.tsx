@@ -16,7 +16,7 @@ interface Props {
 
 function textoTotal(n: number): string {
   if (n === 0) return "Línea libre";
-  return n === 1 ? "1 abonado" : `${n} abonados`;
+  return n === 1 ? "1 member" : `${n} members`;
 }
 
 /**
@@ -28,13 +28,13 @@ export default function FichaAbonados({ id, lampara, lado, filas }: Props) {
   const y = lampara.y - FICHA.subida;
   return (
     <foreignObject x={x} y={y} width={FICHA.ancho} height={FICHA.alto} pointerEvents="none">
-      <div id={id} className="ficha-abonados" data-lado={lado} role="region" aria-label="Abonados de la línea" aria-live="polite">
+      <div id={id} className="ficha-abonados" data-lado={lado} role="region" aria-label="Members on the line" aria-live="polite">
         <p className="ficha-total">{textoTotal(filas.length)}</p>
         {filas.length > 0 && (
           <ul className="ficha-lista">
             {filas.map((f) => (
               <li key={f.identity} className="ficha-fila" data-propia={f.propia || undefined}>
-                <span className="ficha-numero">{`Nº ${f.numero === null ? "··" : formatearNumero(f.numero)}`}</span>
+                <span className="ficha-numero">{`No. ${f.numero === null ? "··" : formatearNumero(f.numero)}`}</span>
                 <span className="ficha-nombre">{f.propia ? "Tú" : f.nombre}</span>
               </li>
             ))}
