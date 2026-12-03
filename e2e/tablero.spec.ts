@@ -39,7 +39,42 @@ async function arrastrar(page: Page, desde: { x: number; y: number }, hasta: { x
 
 test("la tarjeta recorta el nombre y entra con Enter", async ({ page }) => {
   await entrar(page);
-  await expect(page.locator("svg.tablero title")).toHaveText("Centralita de Inés");
+  await expect(page.locator("svg.tablero")).toHaveAttribute("aria-label", "Centralita de Inés");
+  // Sin tooltips nativos: ni <title> en el SVG ni atributos title.
+  await expect(page.locator("svg.tablero title, [title]")).toHaveCount(0);
+});
+test("el número de abonado tiene dos cifras y se mantiene en la repisa y al recargar", async ({ page }) => {
+  await page.goto("/");
+  const numero = page.locator(".papel-numero-grande");
+  await expect(numero).toHaveText(/^Nº \d{2}$/);
+  const texto = await numero.textContent();
+  const n = Number(texto!.slice(3));
+  expect(n).toBeGreaterThanOrEqual(1);
+  expect(n).toBeLessThanOrEqual(10);
+  await page.getByLabel("Nombre del abonado").fill("Inés");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".tarjeta-papel--mini .papel-numero")).toHaveText(texto!);
+  await page.reload();
+  await expect(page.locator(".papel-numero-grande")).toHaveText(texto!);
+});
+test("la ficha de abonados se abre sobre la lámpara, se cierra al salir y con el foco del teclado", async ({ page }) => {
+  await entrar(page);
+  const ficha = page.locator(".ficha-abonados");
+  await expect(ficha).toHaveCount(0);
+  const lampara = await aPagina(page, { x: CLAVIJA_L01.x, y: CLAVIJA_L01.y - 62 });
+  await page.mouse.move(lampara.x, lampara.y);
+  await expect(ficha).toHaveText(/Línea libre/);
+  await page.mouse.move(lampara.x + 200, lampara.y + 200);
+  await expect(ficha).toHaveCount(0);
+  // El doble de voz no publica presencia: la línea sigue «libre» aunque se pase varias veces.
+  await page.mouse.move(lampara.x, lampara.y);
+  await expect(ficha).toHaveCount(1);
+  await page.mouse.move(lampara.x + 200, lampara.y + 200);
+  await expect(ficha).toHaveCount(0);
+  // Con el teclado: el foco en la toma abre la ficha de su lámpara.
+  await page.keyboard.press("Tab");
+  await expect(ficha).toHaveCount(1);
+  await expect(page.locator(".clavija").first()).toHaveAttribute("aria-describedby", "ficha-L01");
 });
 
 test("arrastrar el cable a una clavija la enchufa y soltarlo lejos lo desenchufa", async ({ page }) => {

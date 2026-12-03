@@ -36,6 +36,13 @@ describe("validarPeticionToken", () => {
     expect(validarPeticionToken(cuerpo, LINEAS, COLORES_CABLE).ok).toBe(false);
   });
 
+  it("acepta el número de abonado si viene con su fecha, y rechaza uno que no vale", () => {
+    const r = validarPeticionToken({ ...valida, numero: 7, numeroDesde: 1000 }, LINEAS, COLORES_CABLE);
+    expect(r.ok && r.peticion.numero).toEqual({ numero: 7, desde: 1000 });
+    expect(validarPeticionToken({ ...valida, numero: 0, numeroDesde: 1000 }, LINEAS, COLORES_CABLE).ok).toBe(false);
+    expect(validarPeticionToken({ ...valida, numero: 7 }, LINEAS, COLORES_CABLE).ok).toBe(false);
+  });
+
   it("acepta la sala centralita", () => {
     expect(validarPeticionToken({ ...valida, sala: "centralita" }, LINEAS, COLORES_CABLE).ok).toBe(true);
   });

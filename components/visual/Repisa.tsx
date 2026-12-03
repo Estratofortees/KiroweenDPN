@@ -13,8 +13,8 @@ export interface PersonaLinea {
 interface Props {
   /** Nombre del abonado para la tarjeta mini. */
   nombre: string;
-  /** Número de abonado de la tarjeta ("07"). */
-  numero: string;
+  /** Número de abonado de la tarjeta ("03"), o null mientras se asigna. */
+  numero: string | null;
   /** Color CSS del cable y su nombre ("granate"). */
   colorCable: string;
   nombreColor: string;

@@ -12,7 +12,8 @@ import {
   motivoCorte,
   type Vigilancia,
 } from "@/lib/inactividad";
-import { entrarParty, publicarHablando, salirParty, type DatosAbonado } from "@/lib/party";
+import { limpiarNumeros, type MapaNumeros, type NumeroAbonado } from "@/lib/numeroAbonado";
+import { entrarParty, publicarHablando, publicarNumero, salirParty, type DatosAbonado } from "@/lib/party";
 import { completarAbonados, estadoVacio, marcarHablantes, mismoEstado, reconciliar } from "@/lib/presencia";
 import { crearSesionVoz, type EventoSesion, type SesionVoz } from "@/lib/sesionVoz";
 import type { EstadoTablero, EventosTablero, LineaId, MensajeCentralita, ResultadoEnchufe } from "@/lib/tipos";
@@ -26,6 +27,8 @@ import type { EstadoTablero, EventosTablero, LineaId, MensajeCentralita, Resulta
 export interface VozPresencia {
   estado: EstadoTablero;
   eventos: Pick<EventosTablero, "onEnchufar" | "onDesenchufar">;
+  /** Números de abonado de quienes están en alguna party (de /api/tablero), por identity. */
+  numeros: MapaNumeros;
   /** Llamar desde un gesto (pointerdown en el tablero) por si el navegador bloqueó el audio. */
   desbloquearAudio(): void;
 }
@@ -33,9 +36,14 @@ export interface VozPresencia {
 const SONDEO_MS = 2000;
 const GRACIA_MS = 4000; // un cambio propio reciente manda sobre la instantánea durante este tiempo
 const SIN_RECIENTES: Record<string, number> = {};
+const SIN_NUMEROS: MapaNumeros = {};
 
-export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
+export function useVozPresencia(datos: DatosAbonado | null, numero: NumeroAbonado | null = null): VozPresencia {
   const [estado, setEstado] = useState<EstadoTablero>(() => estadoVacio(LINEAS));
+  const [numeros, setNumeros] = useState<MapaNumeros>(SIN_NUMEROS);
+  // El número va en una ref: si cambia (colisión), no hay que reconectar; se publica en la party actual.
+  const numeroRef = useRef(numero);
+  numeroRef.current = numero;
   const estadoRef = useRef(estado);
   const sesionRef = useRef<SesionVoz | null>(null);
   const partyRef = useRef<Room | null>(null);
@@ -85,7 +93,10 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
       try {
         const r = await fetch("/api/tablero", { cache: "no-store" });
         if (!r.ok || !vivo) return;
-        const { tablero } = (await r.json()) as { tablero: EstadoTablero };
+        const { tablero, numeros: crudos } = (await r.json()) as { tablero: EstadoTablero; numeros?: unknown };
+        if (!vivo) return;
+        const nuevos = limpiarNumeros(crudos);
+        setNumeros((previos) => (JSON.stringify(previos) === JSON.stringify(nuevos) ? previos : nuevos));
         actualizar((local) =>
           reconciliar({
             local,
@@ -115,7 +126,9 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
       LINEAS,
       {
         conectar: async (linea) => {
-          const room = await entrarParty(linea.sala, yoDatos, linea.capacidad, {
+          const n = numeroRef.current;
+          const datosToken = n ? { ...yoDatos, numero: n.numero, numeroDesde: n.desde } : yoDatos;
+          const room = await entrarParty(linea.sala, datosToken, linea.capacidad, {
             alCambiarHablantes: (ids) => {
               actualizar((e) => marcarHablantes(e, linea.id, ids));
               if (ids.length > 0 && vigilancia) vigilancia = alActividad(vigilancia, Date.now());
@@ -191,6 +204,14 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
     };
   }, [identity, nombre, colorCable]);
 
+  // Número nuevo tras una colisión: se publica en la party en la que esté (si no, irá en el próximo token).
+  const numeroActual = numero?.numero ?? null;
+  const numeroDesde = numero?.desde ?? null;
+  useEffect(() => {
+    const room = partyRef.current;
+    if (!room || numeroActual === null || numeroDesde === null) return;
+    publicarNumero(room, numeroActual, numeroDesde).catch(() => undefined);
+  }, [numeroActual, numeroDesde]);
   const onEnchufar = useCallback((linea: LineaId): Promise<ResultadoEnchufe> => {
     const sesion = sesionRef.current;
     return sesion ? sesion.enchufar(linea) : Promise.resolve({ ok: false, motivo: "conexion" });
@@ -213,5 +234,5 @@ export function useVozPresencia(datos: DatosAbonado | null): VozPresencia {
   }, []);
 
   const eventos = useMemo(() => ({ onEnchufar, onDesenchufar }), [onEnchufar, onDesenchufar]);
-  return { estado, eventos, desbloquearAudio };
+  return { estado, eventos, numeros, desbloquearAudio };
 }

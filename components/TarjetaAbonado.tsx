@@ -10,11 +10,14 @@ const MAX_NOMBRE = 30;
 export default function TarjetaAbonado({
   alConfirmar,
   colorInicial = COLORES_CABLE[0],
+  numero,
 }: {
   /** Nombre limpio y color de cable elegido (uno de `COLORES_CABLE`). */
   alConfirmar: (nombre: string, colorCable: string) => void;
   /** Color asignado: solo es el valor inicial del selector. */
   colorInicial?: string;
+  /** Número de abonado con dos cifras ("03"), o null mientras se asigna. */
+  numero: string | null;
 }) {
   const [nombre, setNombre] = useState("");
   const [color, setColor] = useState(colorInicial);
@@ -34,6 +37,7 @@ export default function TarjetaAbonado({
       onSubmit={enviar}
       selectorColor={<SelectorColor valor={color} onChange={setColor} />}
       maxLength={MAX_NOMBRE}
+      numero={numero}
     />
   );
 }

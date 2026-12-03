@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
   const v = validarPeticionToken(await req.json().catch(() => null), LINEAS, COLORES_CABLE);
   if (!v.ok) return NextResponse.json({ error: "Datos no válidos" }, { status: 400 });
-  const { sala, nombre, identity, colorCable } = v.peticion;
+  const { sala, nombre, identity, colorCable, numero } = v.peticion;
 
   const linea = LINEAS.find((l) => l.sala === sala); // undefined → centralita
   if (linea) {
@@ -34,14 +34,20 @@ export async function POST(req: Request) {
     }
   }
 
-  const at = new AccessToken(cfg.key, cfg.secret, { identity, name: nombre, ttl: "10m", attributes: { colorCable } });
+  // Número de abonado como atributo: /api/tablero lo lee y así nadie elige uno que ya está en uso.
+  const attributes: Record<string, string> = { colorCable };
+  if (numero) {
+    attributes.numero = String(numero.numero);
+    attributes.numeroDesde = String(numero.desde);
+  }
+  const at = new AccessToken(cfg.key, cfg.secret, { identity, name: nombre, ttl: "10m", attributes });
   at.addGrant({
     room: sala,
     roomJoin: true,
     canSubscribe: true,
     canPublish: Boolean(linea), // la sala centralita es solo datos
     canPublishData: true,
-    // Solo para el atributo "hablando" (lo lee /api/tablero). Nombre y color vienen firmados en el token.
+    // Solo para los atributos "hablando" y "numero" (los lee /api/tablero). Nombre y color vienen firmados en el token.
     canUpdateOwnMetadata: Boolean(linea),
   });
   // La URL del servidor no es secreta; se devuelve aquí para no necesitar NEXT_PUBLIC_.

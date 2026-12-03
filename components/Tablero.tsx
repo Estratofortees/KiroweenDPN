@@ -21,6 +21,7 @@ import {
   type AccionEnchufe,
   type EstadoEnchufe,
 } from "@/lib/resultadoEnchufe";
+import { filasFicha, formatearNumero, type MapaNumeros } from "@/lib/numeroAbonado";
 import { marcarYaEnchufo, yaEnchufoAlgunaVez } from "@/lib/primerEnchufe";
 import { manejarSuelta } from "@/lib/suelta";
 import type { EstadoTablero, EventosTablero, LineaId, Punto, ResultadoEnchufe } from "@/lib/tipos";
@@ -32,9 +33,10 @@ import Reloj from "./Reloj";
 import useReducedMotion from "./useReducedMotion";
 import ClavijaMacho, { HaloAyuda, MACHO } from "./visual/ClavijaMacho";
 import Contadores from "./visual/Contadores";
+import FichaAbonados from "./visual/FichaAbonados";
 import Repisa, { LabioPasacables, type PersonaLinea } from "./visual/Repisa";
 import Rejilla from "./visual/Rejilla";
-import { INTERRUPTOR, PASACABLES } from "./visual/geometriaPuesto";
+import { INTERRUPTOR, PASACABLES, PUESTO } from "./visual/geometriaPuesto";
 
 export const NOOP_EVENTOS: EventosTablero = {
   onEnchufar: () => Promise.resolve({ ok: true }),
@@ -50,6 +52,10 @@ interface TableroProps {
   abonadoId: string;
   /** Color elegido en la tarjeta de abonado. Manda sobre el que traiga `estado`. */
   colorCable?: string;
+  /** Mi número de abonado, o null mientras se asigna. */
+  numero?: number | null;
+  /** Números de los demás abonados (presencia), por identity. */
+  numeros?: MapaNumeros;
 }
 
 const REPISA: Punto = { x: PASACABLES.x, y: PASACABLES.y };
@@ -62,8 +68,13 @@ const FIN_CABLE_REPOSO: Punto = { x: 812, y: 630 };
 const AGARRE_REPOSO = { x: 812, y: 600, r: 26 } as const;
 /** Distancia de la punta al final del muelle en clavija-macho.png (69 − 12). */
 const PUNTA_A_MUELLE_PX = MACHO.muelle.y - MACHO.punta.y;
-/** Número de la tarjeta de abonado: el mismo «Nº 07» que trae pintado fondos/tarjeta.png. */
-const NUMERO_ABONADO = "07";
+/** Radio de la zona de la lámpara que abre su ficha de abonados (la lámpara mide 32 px). */
+const RADIO_LAMPARA = 20;
+/** Retardo al cerrar la ficha cuando el ratón sale de la lámpara, para que no parpadee. */
+const CIERRE_FICHA_MS = 150;
+const SIN_NUMEROS: MapaNumeros = {};
+/** Quién abrió la ficha: el ratón la cierra al salir, un toque al tocar fuera y el teclado al perder el foco. */
+type OrigenFicha = "raton" | "toque" | "teclado";
 /** En `clavija/enchufada.png` el muelle acaba 26 px por debajo del centro: el cable sale de ahí. */
 const MUELLE_ENCHUFADA_PX = 26;
 const QUIETO_PX = 0.02; // por debajo de este movimiento por fotograma no se vuelve a pintar el cable
@@ -105,7 +116,15 @@ export function lineaDeAbonado(estado: EstadoTablero, abonadoId: string): LineaI
 
 const NOMBRES_COLOR: Record<ColorCable, string> = { granate: "Burgundy", verde: "Hunter Green", azul: "Navy Blue", mostaza: "Goldenrod" };
 
-export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable: colorElegido }: TableroProps) {
+export default function Tablero({
+  nombre,
+  estado,
+  eventos,
+  abonadoId,
+  colorCable: colorElegido,
+  numero = null,
+  numeros = SIN_NUMEROS,
+}: TableroProps) {
   const ev: EventosTablero = { ...NOOP_EVENTOS, ...eventos };
 
   // Dónde se dibuja el cable propio lo decide lib/resultadoEnchufe.ts: un gesto lo enchufa al momento
@@ -129,13 +148,41 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   const [comunica, setComunica] = useState<LineaId | null>(null);
   const temporizadorComunica = useRef<ReturnType<typeof setTimeout> | null>(null);
   const montado = useRef(true);
+  // Ficha de abonados de una línea, abierta al pasar por su lámpara, al tocarla o con el foco del teclado.
+  const [ficha, setFicha] = useState<{ linea: LineaId; origen: OrigenFicha } | null>(null);
+  const cierreFicha = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     montado.current = true;
     return () => {
       montado.current = false;
       if (temporizadorComunica.current) clearTimeout(temporizadorComunica.current);
+      if (cierreFicha.current) clearTimeout(cierreFicha.current);
     };
   }, []);
+  function abrirFicha(linea: LineaId, origen: OrigenFicha) {
+    if (cierreFicha.current) clearTimeout(cierreFicha.current);
+    cierreFicha.current = null;
+    setFicha({ linea, origen });
+  }
+  /** Cierra la ficha si la abrió `origen` (y, si se da, si es la de `linea`). */
+  function cerrarFicha(origen: OrigenFicha, linea?: LineaId, retardo = 0) {
+    if (cierreFicha.current) clearTimeout(cierreFicha.current);
+    cierreFicha.current = null;
+    const cerrar = () => setFicha((f) => (f && f.origen === origen && (!linea || f.linea === linea) ? null : f));
+    if (retardo > 0) cierreFicha.current = setTimeout(cerrar, retardo);
+    else cerrar();
+  }
+  // En pantallas táctiles la ficha se cierra al tocar fuera de cualquier lámpara.
+  const fichaPorToque = ficha?.origen === "toque";
+  useEffect(() => {
+    if (!fichaPorToque) return;
+    const alTocar = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest("[data-zona-lampara]")) return;
+      cerrarFicha("toque");
+    };
+    document.addEventListener("pointerdown", alTocar);
+    return () => document.removeEventListener("pointerdown", alTocar);
+  }, [fichaPorToque]);
 
   const yo = lineaEstado ? estado.lineas[lineaEstado]?.abonados.find((a) => a.identity === abonadoId) : undefined;
   const colorCable = colorElegido ?? yo?.colorCable ?? COLORES_CABLE[0];
@@ -424,6 +471,13 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
   const ocupaciones = Object.values(estado.lineas).map((l) => l.abonados.length);
   const partiesActivas = ocupaciones.filter((n) => n > 0).length;
   const abonadosEnLinea = ocupaciones.reduce((a, n) => a + n, 0);
+  // Mientras se arrastra el cable no se abre ninguna ficha.
+  const lineaFicha = !arrastrando && ficha ? LINEAS.find((l) => l.id === ficha.linea) : undefined;
+  const centroFicha = lineaFicha ? centros.get(lineaFicha.id) : undefined;
+  const fichaAbierta =
+    lineaFicha && centroFicha
+      ? { id: lineaFicha.id, columna: lineaFicha.columna, lampara: { x: centroFicha.x, y: centroFicha.y + PUESTO.lampara } }
+      : null;
   const nombreLinea = LINEAS.find((l) => l.id === lineaActual)?.nombre;
   const personas: PersonaLinea[] = (lineaActual ? estado.lineas[lineaActual]?.abonados ?? [] : []).map((a) => ({
     identity: a.identity,
@@ -438,19 +492,19 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
         viewBox={`0 0 ${ANCHO_TABLERO} ${ALTO_TABLERO}`}
         preserveAspectRatio="xMidYMid meet"
         className="tablero"
+        aria-label={`Centralita de ${nombre}`}
         style={{ touchAction: "none" }}
         onPointerMove={mover}
         onPointerUp={terminar}
         onPointerCancel={terminar}
         onLostPointerCapture={terminar}
       >
-        <title>{`Centralita de ${nombre}`}</title>
         <image href="/figma/fondos/tablero-centro.webp" x={0} y={0} width={ANCHO_TABLERO} height={ALTO_TABLERO} aria-hidden="true" pointerEvents="none" />
         <Reloj />
         <Contadores parties={partiesActivas} abonados={abonadosEnLinea} />
         <Repisa
           nombre={nombre}
-          numero={NUMERO_ABONADO}
+          numero={numero === null ? null : formatearNumero(numero)}
           colorCable={colorCable}
           nombreColor={nombreColor}
           indicacion={!brilloMontado ? undefined : "Your cable · connect it to a socket"}
@@ -462,8 +516,26 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
           lineas={LINEAS}
           puesto={(linea, centro) => {
             const est = estado.lineas[linea.id];
+            const lampara = { x: centro.x, y: centro.y + PUESTO.lampara };
             return (
-              <Clavija
+              <>
+                {/* Zona de la lámpara: abre su ficha de abonados. Fuera de la toma para que el doble clic no enchufe. */}
+                <circle
+                  cx={lampara.x}
+                  cy={lampara.y}
+                  r={RADIO_LAMPARA}
+                  fill="transparent"
+                  aria-hidden="true"
+                  data-zona-lampara={linea.id}
+                  onPointerEnter={(e) => e.pointerType !== "touch" && abrirFicha(linea.id, "raton")}
+                  onPointerLeave={(e) => e.pointerType !== "touch" && cerrarFicha("raton", linea.id, CIERRE_FICHA_MS)}
+                  onPointerDown={(e) => {
+                    if (e.pointerType !== "touch") return;
+                    if (ficha?.linea === linea.id && ficha.origen === "toque") cerrarFicha("toque");
+                    else abrirFicha(linea.id, "toque");
+                  }}
+                />
+                <Clavija
                 linea={linea}
                 centro={centro}
                 ocupacion={est?.abonados.length ?? 0}
@@ -473,7 +545,10 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
                 enchufada={!arrastrando && linea.id === lineaActual}
                 alActivar={activar}
                 alEscape={desenchufarConTeclado}
+                alFocoTeclado={(id, foco) => (foco ? abrirFicha(id, "teclado") : cerrarFicha("teclado", id))}
+                descritaPor={ficha?.linea === linea.id ? `ficha-${linea.id}` : undefined}
               />
+              </>
             );
           }}
         />
@@ -492,6 +567,14 @@ export default function Tablero({ nombre, estado, eventos, abonadoId, colorCable
         )}
         {(modo === "lateral" || modo === "volviendo") && <ClavijaMacho vista="lateral" x={extremo.x} y={extremo.y} />}
         {modo === "frontal" && <ClavijaMacho vista="frontal" x={extremo.x} y={extremo.y} arrastrando />}
+        {fichaAbierta && (
+          <FichaAbonados
+            id={`ficha-${fichaAbierta.id}`}
+            lampara={fichaAbierta.lampara}
+            lado={fichaAbierta.columna >= 2 ? "izquierda" : "derecha"}
+            filas={filasFicha(estado.lineas[fichaAbierta.id]?.abonados ?? [], numeros, { identity: abonadoId, numero })}
+          />
+        )}
         <circle
           cx={enRepisa ? AGARRE_REPOSO.x : extremo.x}
           cy={enRepisa ? AGARRE_REPOSO.y : extremo.y}

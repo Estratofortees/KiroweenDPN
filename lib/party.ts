@@ -22,6 +22,9 @@ export interface DatosAbonado {
   nombre: string;
   identity: string;
   colorCable: string;
+  /** Número de abonado y cuándo se asignó: van al token como atributos. */
+  numero?: number;
+  numeroDesde?: number;
 }
 
 /** POST /api/token. 409 → ErrorToken("llena"), 400 → "no_valida", otro → "sin_servicio". */
@@ -171,6 +174,10 @@ export async function publicarHablando(room: Room, hablando: boolean): Promise<v
   await room.localParticipant.setAttributes({ hablando: hablando ? "1" : "0" });
 }
 
+/** Publica un número de abonado nuevo (tras una colisión) en los atributos del participante. */
+export async function publicarNumero(room: Room, numero: number, desde: number): Promise<void> {
+  await room.localParticipant.setAttributes({ numero: String(numero), numeroDesde: String(desde) });
+}
 /** Desconecta y quita todos los <audio> adjuntados. Idempotente. */
 export async function salirParty(room: Room): Promise<void> {
   salidasPedidas.add(room);

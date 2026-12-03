@@ -1,5 +1,5 @@
 "use client";
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { Linea, LineaId, Punto } from "@/lib/tipos";
 import { tonoDeColor } from "./Cable";
 import Lampara, { type EstadoLampara } from "./Lampara";
@@ -22,6 +22,10 @@ interface Props {
   enchufada?: boolean;
   alActivar: (lineaId: LineaId) => void; // Enter, Espacio o doble clic: enchufar el cable propio
   alEscape?: () => void; // Escape: desenchufar el cable propio
+  /** El foco de teclado entra (true) o sale (false) de la toma: abre o cierra la ficha de su lámpara. */
+  alFocoTeclado?: (lineaId: LineaId, foco: boolean) => void;
+  /** Id de la ficha de abonados abierta para esta línea (aria-describedby). */
+  descritaPor?: string;
 }
 
 const MAX_PILOTOS = 4;
@@ -45,10 +49,20 @@ export default function Clavija({
   enchufada = false,
   alActivar,
   alEscape,
+  alFocoTeclado,
+  descritaPor,
 }: Props) {
   const colores = coloresPilotos ?? Array.from({ length: Math.min(ocupacion, MAX_PILOTOS) }, () => null);
   const tonos = colores.slice(0, MAX_PILOTOS).map((c) => (c ? tonoDeColor(c) : null));
   const { foco, alFoco, alPerderFoco } = useFocoVisible();
+  const avisar = useRef(alFocoTeclado);
+  avisar.current = alFocoTeclado;
+  const previo = useRef(false);
+  useEffect(() => {
+    if (previo.current === foco) return;
+    previo.current = foco;
+    avisar.current?.(linea.id, foco);
+  }, [foco, linea.id]);
 
   function alTeclear(e: KeyboardEvent<SVGGElement>) {
     if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
@@ -66,6 +80,7 @@ export default function Clavija({
       role="button"
       tabIndex={0}
       aria-label={etiquetaClavija(linea.nombre, ocupacion)}
+      aria-describedby={descritaPor}
       onKeyDown={alTeclear}
       onDoubleClick={() => alActivar(linea.id)}
       onFocus={alFoco}

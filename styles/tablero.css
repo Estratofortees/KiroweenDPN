@@ -145,6 +145,59 @@ body {
 .ayuda-brillo[data-visible] {
   opacity: 1;
 }
+/* Ficha de abonados de una línea (al pasar por su lámpara): papel crema envejecido con filete de latón,
+   a máquina en Special Elite. Deja 6 px a la derecha y abajo para la sombra dentro del foreignObject. */
+.ficha-abonados {
+  box-sizing: border-box;
+  width: calc(100% - 6px);
+  padding: 7px 10px 8px;
+  border: 1px solid var(--laton-base);
+  border-radius: var(--radio-pieza);
+  font-family: var(--fuente-tarjeta);
+  color: var(--tinta-calida);
+  background-color: var(--papel-centro);
+  background-image:
+    var(--grano-textura),
+    radial-gradient(circle at 100% 100%, rgba(110, 80, 40, 0.3) 0 2px, transparent 9px),
+    radial-gradient(ellipse at 50% 45%, var(--papel-centro) 45%, var(--papel-borde) 100%);
+  background-size: 128px 128px, auto, auto;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 242, 200, 0.35),
+    inset 0 0 10px rgba(120, 90, 50, 0.2),
+    var(--sombra-pieza);
+}
+.ficha-total {
+  margin: 0 0 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px dashed rgba(120, 90, 50, 0.45);
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--granate-desvaido);
+}
+.ficha-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ficha-fila {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ficha-numero {
+  flex: none;
+  color: var(--tinta-calida-suave);
+}
+.ficha-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ficha-tu {
+  flex: none;
+  color: var(--granate-desvaido);
+}
 /* Interruptor de ambiente: el botón se desliza y el piloto se enciende con un fundido corto. */
 .interruptor-boton {
   transition: transform var(--duracion-interruptor) ease-out;

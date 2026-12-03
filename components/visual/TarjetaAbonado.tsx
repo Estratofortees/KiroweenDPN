@@ -10,8 +10,8 @@ interface Props {
   /** Fila de color (disparador y desplegable), colocada en (444, 458). */
   selectorColor: ReactNode;
   maxLength?: number;
-  /** Número de abonado de la tarjeta. */
-  numero?: string;
+  /** Número de abonado de la tarjeta ("03"), o null mientras se asigna. */
+  numero: string | null;
 }
 /**
  * Pantalla 1: escenario fijo de 1280×800 escalado a la ventana. La placa y el rótulo
@@ -19,7 +19,7 @@ interface Props {
  * la tarjeta de papel se dibujan encima en código, y sobre ellos van el campo, la fila de color y el
  * botón, en coordenadas del escenario. La lógica está en components/TarjetaAbonado.
  */
-export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColor, maxLength = 30, numero = "07" }: Props) {
+export default function TarjetaAbonado({ valor, onChange, onSubmit, selectorColor, maxLength = 30, numero }: Props) {
   const escala = useEscala(1280, 800);
   return (
     <div

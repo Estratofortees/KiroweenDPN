@@ -5,7 +5,9 @@ import ProveedorSonido, { useSonido } from "@/components/ProveedorSonido";
 import Tablero from "@/components/Tablero";
 import TarjetaAbonado from "@/components/TarjetaAbonado";
 import { esperarFondosDelTablero, fondosDelTableroListos } from "@/components/precargaTablero";
+import useNumeroAbonado from "@/components/useNumeroAbonado";
 import { useVozPresencia, type VozPresencia } from "@/components/useVozPresencia";
+import { formatearNumero, type MapaNumeros, type NumeroAbonado } from "@/lib/numeroAbonado";
 import type { LineaId, ResultadoEnchufe } from "@/lib/tipos";
 
 const ALFABETO = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -35,13 +37,33 @@ function nuevaIdentity(): string {
 }
 
 /** Escena con el Tablero: estado y eventos de voz del hook, sonidos del proveedor. */
-function Escena({ nombre, abonadoId, colorCable, voz }: { nombre: string; abonadoId: string; colorCable: string; voz: VozPresencia }) {
+function Escena({
+  nombre,
+  abonadoId,
+  colorCable,
+  numero,
+  voz,
+}: {
+  nombre: string;
+  abonadoId: string;
+  colorCable: string;
+  numero: NumeroAbonado | null;
+  voz: VozPresencia;
+}) {
   const { reproducir } = useSonido();
   const eventos = useMemo(() => ({ ...voz.eventos, onSonido: reproducir }), [voz.eventos, reproducir]);
   return (
     // Si el navegador bloqueó el audio de la party, el siguiente gesto en el tablero lo desbloquea.
     <main className="escena" onPointerDown={voz.desbloquearAudio}>
-      <Tablero nombre={nombre} estado={voz.estado} abonadoId={abonadoId} colorCable={colorCable} eventos={eventos} />
+      <Tablero
+        nombre={nombre}
+        estado={voz.estado}
+        abonadoId={abonadoId}
+        colorCable={colorCable}
+        numero={numero?.numero ?? null}
+        numeros={voz.numeros}
+        eventos={eventos}
+      />
     </main>
   );
 }
@@ -66,9 +88,13 @@ export default function Page() {
       clearTimeout(limite);
     };
   }, [nombre, fondosListos]);
+  // Número de abonado: se asigna al abrir la página y se revisa con los números que trae la presencia.
+  const [numerosVistos, setNumerosVistos] = useState<MapaNumeros>({});
+  const numero = useNumeroAbonado(abonadoId, numerosVistos);
   const verTablero = nombre !== null && (fondosListos || fondosDelTableroListos());
   // Las conexiones con LiveKit empiezan al confirmar la tarjeta (nunca con el doble de los tests).
-  const vozReal = useVozPresencia(nombre && !prueba ? { nombre, identity: abonadoId, colorCable } : null);
+  const vozReal = useVozPresencia(nombre && !prueba ? { nombre, identity: abonadoId, colorCable } : null, numero);
+  useEffect(() => setNumerosVistos(vozReal.numeros), [vozReal.numeros]);
   const voz = useMemo<VozPresencia>(() => {
     if (!prueba) return vozReal;
     const onEnchufar = prueba.onEnchufar ?? (() => Promise.resolve<ResultadoEnchufe>({ ok: true }));
@@ -78,11 +104,12 @@ export default function Page() {
   return (
     <ProveedorSonido estado={voz.estado} miIdentity={abonadoId}>
       {verTablero && nombre ? (
-        <Escena nombre={nombre} abonadoId={abonadoId} colorCable={colorCable} voz={voz} />
+        <Escena nombre={nombre} abonadoId={abonadoId} colorCable={colorCable} numero={numero} voz={voz} />
       ) : (
         <main className="escena-tarjeta">
           <TarjetaAbonado
             colorInicial={colorCable}
+            numero={numero ? formatearNumero(numero.numero) : null}
             alConfirmar={(n, c) => {
               setColorCable(c);
               setNombre(n);
