@@ -19,7 +19,7 @@ body {
   overflow: hidden;
   /* Foto de la sala de operadoras detrás del tablero. Si no carga, queda el ambiente oscuro de debajo. */
   background:
-    url(/figma/fondos/tablero-sala.jpg) center / cover no-repeat,
+    url(/figma/fondos/tablero-sala.png) center / cover no-repeat,
     url(/figma/fondos/tablero-ambiente.webp) center / cover no-repeat;
 }
 
