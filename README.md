@@ -76,7 +76,9 @@ All the code was generated with Kiro. The `.kiro/` folder documents it:
 
 - **Steering** (`.kiro/steering/`): product, stack, structure, 1929 style, Figma-to-code rules, the shared contract `lib/tipos.ts` and what we learned about LiveKit in the technical spike.
 - **Specs** (`.kiro/specs/`): `tablero-cable`, `aspecto-centralita` and `voz-y-presencia`, each with requirements, design and tasks.
-- **Hooks** (`.kiro/hooks/`): the Kiro journal, which adds an entry to `docs/kiro-log.md` when each task finishes.
+- **Hooks** (`.kiro/hooks/`):
+  - `diario-de-kiro.json`: when a spec task finishes, Kiro adds an entry to `docs/kiro-log.md`.
+  - `tests-al-guardar.json`: when a `.ts` file in `lib/` or `config/` is saved, Kiro runs the Vitest tests and fixes whatever broke before carrying on. It does not run the Playwright tests, which take several minutes.
 - **MCP** (`.kiro/settings/mcp.json`): the [Playwright MCP server](https://github.com/microsoft/playwright-mcp), pinned to version 0.0.86 and using the machine's Chrome. Kiro used it to drive the deployed app on Vercel from the chat: it filled in the subscriber card, dragged the cable into socket 01, checked that it joined the LiveKit room, unplugged with Escape and saved the screenshots in `docs/capturas/mcp/`. It also caught that the new tab icon did not load in the browser (an XML comment with a double hyphen), which the build did not report.
 - **Powers:** the Figma power read the "Centralita — UI" Figma file (screens, components and node ids). That inventory is in `.kiro/steering/estilo-1929.md`, and the pieces exported from Figma are in `public/figma/`. The file's colour variables could not be read through the API, so the colours were written into the steering by hand.
 - **Journal:** `docs/kiro-log.md`.

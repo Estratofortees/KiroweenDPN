@@ -61,27 +61,23 @@ function contextoDelNavegador(): ContextoLike | null {
   }
 }
 
-/** Sonidos definitivos añadidos a mano. Tienen prioridad sobre los demás archivos del mismo sonido. */
+/** Sonidos con un archivo distinto de `<nombre>.wav`, añadidos a mano. */
 const ARCHIVOS_DEFINITIVOS: Partial<Record<NombreArchivo, string>> = {
   enchufar: "enchufarv2.wav",
 };
 
 /**
- * Busca primero el sonido definitivo (el de `ARCHIVOS_DEFINITIVOS` o un `.mp3` de Freesound) y,
- * si no está, el provisional generado por `scripts/generar-sonidos.cjs` (`.wav`).
+ * Cada sonido tiene un único archivo en `public/sonidos/`: el de `ARCHIVOS_DEFINITIVOS` o `<nombre>.wav`
+ * (generado por `scripts/generar-sonidos.cjs`). Se pide solo ese, para no llenar la consola de 404.
  */
 async function cargarDePublic(nombre: NombreArchivo): Promise<ArrayBuffer | null> {
-  const definitivo = ARCHIVOS_DEFINITIVOS[nombre];
-  const candidatos = [...(definitivo ? [definitivo] : []), `${nombre}.mp3`, `${nombre}.wav`];
-  for (const archivo of candidatos) {
-    try {
-      const r = await fetch(`/sonidos/${archivo}`);
-      if (r.ok) return await r.arrayBuffer();
-    } catch {
-      /* se prueba el siguiente formato */
-    }
+  const archivo = ARCHIVOS_DEFINITIVOS[nombre] ?? `${nombre}.wav`;
+  try {
+    const r = await fetch(`/sonidos/${archivo}`);
+    return r.ok ? await r.arrayBuffer() : null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 const DEPENDENCIAS_POR_DEFECTO: DependenciasMotor = {

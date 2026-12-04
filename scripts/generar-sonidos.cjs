@@ -1,5 +1,5 @@
 // Genera los sonidos PROVISIONALES de public/sonidos/*.wav, sintetizados por código (sin licencias de terceros).
-// Los definitivos de Freesound van como public/sonidos/<nombre>.mp3 y tienen prioridad (lib/sonidoMotor.ts).
+// Un sonido con otro archivo (p. ej. enchufar → enchufarv2.wav) se declara en ARCHIVOS_DEFINITIVOS de lib/sonidoMotor.ts.
 // Uso: node scripts/generar-sonidos.cjs
 
 const fs = require("fs");

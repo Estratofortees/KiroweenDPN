@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Tests al guardar",
+      "trigger": "PostFileSave",
+      "description": "Al guardar un archivo .ts de lib/ o config/ (la lógica pura y las líneas), Kiro ejecuta los tests de Vitest y corrige lo que falle antes de seguir.",
+      "matcher": "(^|[\\\\/])(lib|config)[\\\\/][^\\\\/]+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "Acabas de guardar un archivo de lib/ o config/. Ejecuta `npx vitest run` desde la raíz del proyecto (en Windows, `npx.cmd vitest run`) antes de seguir con la tarea.\n- Si pasan todos los tests, dilo en una línea y continúa.\n- Si falla alguno, lee el error y corrige el código que lo ha roto. Cambia un test solo si es el test el que ya no describe el comportamiento acordado en la spec, y explica por qué.\n- Vuelve a ejecutar los tests hasta que pasen. Si no consigues que pasen en dos intentos, para y cuenta al usuario qué falla.\nNo ejecutes los tests de Playwright (`npm run test:e2e`): tardan varios minutos."
+      }
+    }
+  ]
+}
