@@ -31,7 +31,7 @@ export const metadata = { title: "Centralita" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${playfair.variable} ${specialElite.variable} ${plex.variable}`}>
+    <html lang="en" className={`${playfair.variable} ${specialElite.variable} ${plex.variable}`}>
       <body style={{ margin: 0, background: "var(--fondo-escena)", fontFamily: "var(--fuente-texto)" }}>{children}</body>
     </html>
   );
