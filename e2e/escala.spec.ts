@@ -83,7 +83,8 @@ async function comprobarASangre(page: Page, ancho: number, alto: number, selecto
   expect(m.scrollH).toBeLessThanOrEqual(alto);
   expect(m.caja).toEqual([0, 0, ancho, alto]);
   expect(m.fondo).toContain(imagen);
-  expect(m.tamano).toBe("cover");
+  // El tablero tiene varias capas de fondo (velo, foto de la sala y ambiente): todas a sangre.
+  expect(m.tamano.split(",").map((t) => t.trim())).toEqual(m.tamano.split(",").map(() => "cover"));
   expect(m.rectFondo).toBe(0);
 }
 

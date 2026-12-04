@@ -79,7 +79,7 @@ test("la ficha de abonados se abre sobre la lámpara, se cierra al salir y con e
 
 test("arrastrar el cable a una clavija la enchufa y soltarlo lejos lo desenchufa", async ({ page }) => {
   await entrar(page);
-  await expect(page.getByText("Tu cable · arrástralo a una clavija")).toBeVisible();
+  await expect(page.getByText("Your cable · connect it to a socket")).toBeVisible();
   await arrastrar(page, AGARRE_REPOSO, { x: CLAVIJA_L01.x + 15, y: CLAVIJA_L01.y - 10 });
   await expect(page.locator('[data-linea="L01"] [data-variante="enchufada"]')).toHaveCount(1);
   await expect(page.locator("[aria-live=polite]")).toHaveText("Conectado a Tertulia del café");
@@ -113,7 +113,7 @@ test("soltado lejos, la clavija vuelve con muelle y se puede coger al vuelo", as
   expect(Math.hypot(enVuelo.x - reposo.x, enVuelo.y - reposo.y)).toBeGreaterThan(20);
   await page.waitForTimeout(800);
   expect(await posicionMacho(page)).toEqual(reposo);
-  await expect(page.getByText("Tu cable · arrástralo a una clavija")).toBeVisible();
+  await expect(page.getByText("Your cable · connect it to a socket")).toBeVisible();
 
   // Cogerla mientras vuelve: el arrastre sigue desde donde estaba, sin saltos. Se lee la posición
   // y se pulsa en el mismo fotograma (desde la página): con el ratón de Playwright la clavija ya se
@@ -164,7 +164,7 @@ test("con teclado: Tab recorre, Enter enchufa, Escape desenchufa y el foco es de
   await expect(page.locator('[data-variante="enchufada"]')).toHaveCount(0);
 
   for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
-  const ambiente = page.getByRole("switch", { name: "Sonido ambiente" });
+  const ambiente = page.getByRole("switch", { name: "Ambience sound" });
   await expect(ambiente).toBeFocused();
   await expect(ambiente).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("Space");

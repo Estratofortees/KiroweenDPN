@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Icono de la pestaña: lámpara de línea encendida sobre madera, con aro de latón.
-       Colores de styles/tokens.css (--madera-oscura, --laton-*, --luz-ambar*); un SVG de icono no puede leer variables CSS. -->
+       Colores copiados de styles/tokens.css (madera oscura, latón y luz ámbar): un icono SVG no puede leer
+       variables CSS. Ojo: dentro de un comentario XML no puede haber dos guiones seguidos o el icono no carga. -->
   <defs>
     <radialGradient id="luz" cx="40%" cy="35%" r="70%">
       <stop offset="0" stop-color="#ffe3a0"/>

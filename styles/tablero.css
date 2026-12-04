@@ -20,7 +20,7 @@ body {
   /* Foto de la sala de operadoras detrás del tablero. Si no carga, queda el ambiente oscuro de debajo. */
   /* La primera capa es un velo oscuro que baja el brillo de la foto (--velo-fondo-sala). */
   background:
-    linear-gradient(var(--velo-fondo-sala), var(--velo-fondo-sala)),
+    linear-gradient(var(--velo-fondo-sala), var(--velo-fondo-sala)) center / cover no-repeat,
     url(/figma/fondos/tablero-sala.png) center / cover no-repeat,
     url(/figma/fondos/tablero-ambiente.webp) center / cover no-repeat;
 }
