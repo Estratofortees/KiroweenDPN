@@ -492,7 +492,7 @@ export default function Tablero({
         viewBox={`0 0 ${ANCHO_TABLERO} ${ALTO_TABLERO}`}
         preserveAspectRatio="xMidYMid meet"
         className="tablero"
-        aria-label={`Centralita de ${nombre}`}
+        aria-label={`${nombre}'s switchboard`}
         style={{ touchAction: "none" }}
         onPointerMove={mover}
         onPointerUp={terminar}
@@ -588,12 +588,12 @@ export default function Tablero({
       </svg>
       <p className="solo-lectores" aria-live="polite">
         {comunica
-          ? "La línea comunica"
+          ? "The line is busy"
           : nombreLinea
             ? enchufe.fase === "pendiente"
-              ? `Conectando con ${nombreLinea}`
-              : `Conectado a ${nombreLinea}`
-            : "Cable en la repisa"}
+              ? `Connecting to ${nombreLinea}`
+              : `Connected to ${nombreLinea}`
+            : "Cable on the shelf"}
       </p>
     </>
   );

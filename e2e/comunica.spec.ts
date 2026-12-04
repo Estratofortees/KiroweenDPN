@@ -45,12 +45,12 @@ test("línea llena: mientras espera sigue enchufado y después comunica y vuelve
   // Resultado: comunica en L02 y el cable vuelve.
   await expect(page.locator('[data-linea="L02"] [data-estado="comunica"]')).toHaveCount(1);
   await expect(page.locator(".lampara-comunica")).toHaveCount(1);
-  await expect(page.locator("[aria-live=polite]")).toHaveText("La línea comunica");
+  await expect(page.locator("[aria-live=polite]")).toHaveText("The line is busy");
   await expect(page.locator('[data-variante="enchufada"]')).toHaveCount(0);
 
   // Al terminar el parpadeo la lámpara vuelve a su estado normal y el cable queda en la repisa.
   await expect(page.locator('[data-estado="comunica"]')).toHaveCount(0, { timeout: 3000 });
-  await expect(page.locator("[aria-live=polite]")).toHaveText("Cable en la repisa");
+  await expect(page.locator("[aria-live=polite]")).toHaveText("Cable on the shelf");
 });
 
 test("con éxito: el cable se queda y no hay comunica", async ({ page }) => {
@@ -59,7 +59,7 @@ test("con éxito: el cable se queda y no hay comunica", async ({ page }) => {
   });
   await entrar(page);
   await arrastrar(page, AGARRE_REPOSO, CLAVIJA_L02);
-  await expect(page.locator("[aria-live=polite]")).toHaveText("Conectado a Línea de Gran Vía");
+  await expect(page.locator("[aria-live=polite]")).toHaveText("Connected to Línea de Gran Vía");
   await expect(page.locator('[data-linea="L02"] [data-variante="enchufada"]')).toHaveCount(1);
   await expect(page.locator('[data-estado="comunica"]')).toHaveCount(0);
 });

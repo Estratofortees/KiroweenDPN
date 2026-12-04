@@ -39,7 +39,7 @@ async function arrastrar(page: Page, desde: { x: number; y: number }, hasta: { x
 
 test("la tarjeta recorta el nombre y entra con Enter", async ({ page }) => {
   await entrar(page);
-  await expect(page.locator("svg.tablero")).toHaveAttribute("aria-label", "Centralita de Inés");
+  await expect(page.locator("svg.tablero")).toHaveAttribute("aria-label", "Inés's switchboard");
   // Sin tooltips nativos: ni <title> en el SVG ni atributos title.
   await expect(page.locator("svg.tablero title, [title]")).toHaveCount(0);
 });
@@ -82,7 +82,7 @@ test("arrastrar el cable a una clavija la enchufa y soltarlo lejos lo desenchufa
   await expect(page.getByText("Your cable · connect it to a socket")).toBeVisible();
   await arrastrar(page, AGARRE_REPOSO, { x: CLAVIJA_L01.x + 15, y: CLAVIJA_L01.y - 10 });
   await expect(page.locator('[data-linea="L01"] [data-variante="enchufada"]')).toHaveCount(1);
-  await expect(page.locator("[aria-live=polite]")).toHaveText("Conectado a Tertulia del café");
+  await expect(page.locator("[aria-live=polite]")).toHaveText("Connected to Tertulia del café");
 
   // Cambiar de línea
   await arrastrar(page, CLAVIJA_L01, CLAVIJA_L05);
@@ -92,7 +92,7 @@ test("arrastrar el cable a una clavija la enchufa y soltarlo lejos lo desenchufa
   // Soltar lejos de todas: vuelve a la repisa
   await arrastrar(page, CLAVIJA_L05, { x: 470, y: 420 });
   await expect(page.locator('[data-variante="enchufada"]')).toHaveCount(0);
-  await expect(page.locator("[aria-live=polite]")).toHaveText("Cable en la repisa");
+  await expect(page.locator("[aria-live=polite]")).toHaveText("Cable on the shelf");
 });
 
 /** Posición (en el lienzo) de la imagen de tu clavija macho vista de lado. */

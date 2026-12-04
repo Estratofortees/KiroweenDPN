@@ -117,7 +117,7 @@ export default function SelectorColor({ valor, onChange }: Props) {
           <p className="selector-color-titulo" aria-hidden="true">
             Choose your colour
           </p>
-          <div role="radiogroup" aria-label="Color del cable" className="selector-color-opciones">
+          <div role="radiogroup" aria-label="Cable colour" className="selector-color-opciones">
             {OPCIONES.map((o, i) => (
               <div
                 key={o.color}
