@@ -492,7 +492,7 @@ export default function Tablero({
         viewBox={`0 0 ${ANCHO_TABLERO} ${ALTO_TABLERO}`}
         preserveAspectRatio="xMidYMid meet"
         className="tablero"
-        aria-label={`${nombre}'s switchboard`}
+        aria-label={`${nombre}'s Centralita`}
         style={{ touchAction: "none" }}
         onPointerMove={mover}
         onPointerUp={terminar}

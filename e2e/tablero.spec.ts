@@ -39,7 +39,7 @@ async function arrastrar(page: Page, desde: { x: number; y: number }, hasta: { x
 
 test("la tarjeta recorta el nombre y entra con Enter", async ({ page }) => {
   await entrar(page);
-  await expect(page.locator("svg.tablero")).toHaveAttribute("aria-label", "Inés's switchboard");
+  await expect(page.locator("svg.tablero")).toHaveAttribute("aria-label", "Inés's Centralita");
   // Sin tooltips nativos: ni <title> en el SVG ni atributos title.
   await expect(page.locator("svg.tablero title, [title]")).toHaveCount(0);
 });
